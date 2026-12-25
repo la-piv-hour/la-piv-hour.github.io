@@ -1542,7 +1542,7 @@ function rendreKitFiltres(){
   const lig = el('div', 'kit-ou-l'); lig.append(inp, go);
   ou.append(tit, geo, el('span', 'kit-ou-ou', '… ou tape ta ville :'), lig);
   ou.onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if(!v){ inp.focus(); return; } $('lieu').value = v; $('f-lieu').requestSubmit(); };
-  if(!pos){ z.replaceChildren(ou); setTimeout(() => { if($('voile-age').hidden) inp.focus({ preventScroll: true }); }, 400); return; }
+  if(!pos){ z.replaceChildren(ou); return; }
   const T = kitTous(), types = el('div', 'kit-types');
   ['tout'].concat(Object.keys(KIT)).forEach(k => {
     const n = T.filter(x => (k === 'tout' || x.k.t === k) && kitOk(x, true)).length;
@@ -1578,7 +1578,7 @@ $('vue-jour').onclick = () => { vueJour = !vueJour; majVueJour(); rendreAutour()
 function versAutour(){
   $('autour').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   if(!pos){ const r = document.querySelector('.radar'); r.classList.remove('appel'); void r.offsetWidth; r.classList.add('appel');
-    $('ou').textContent = '👉 Dis-nous où tu es : tape ta ville ci-dessus ou touche « Me localiser ».'; setTimeout(() => $('lieu').focus({ preventScroll: true }), 600); }
+    $('ou').textContent = '👉 Dis-nous où tu es : tape ta ville ci-dessus ou touche « Me localiser ».'; }
 }
 function choisirQuand(k){ const b = document.querySelector('.quand button[data-q="' + k + '"]'); if(b) b.click(); }
 // ----- accueil selon l'heure -----
