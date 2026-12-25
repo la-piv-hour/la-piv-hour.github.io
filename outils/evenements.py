@@ -141,6 +141,7 @@ def main():
     print(n, 'événements dans', len(cases), 'cases')
     print(lieux.festivals(dest, auj), 'festivals')
     print(lieux.bars(dest, auj), 'bars, pubs, boîtes et salles OpenStreetMap')
+    print(lieux.kit(dest, auj), 'adresses du kit de soirée')
     if n < 1000:
         raise SystemExit('Trop peu d\'événements : on garde la version publiée.')
 

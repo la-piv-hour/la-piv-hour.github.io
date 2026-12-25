@@ -146,6 +146,7 @@ select{border:1px solid var(--ligne);background:var(--surface);color:var(--fg);b
 .garde-a{display:flex;flex-wrap:wrap;gap:8px}.garde-a a{text-decoration:none;border-radius:999px;padding:8px 14px;font:700 14px var(--f-txt)}
 .kit-types,.kit-opts{display:flex;flex-wrap:wrap;gap:6px}
 .kit-types button,.kit-opts button{border:1px solid var(--ligne);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 12px;font:700 13.5px var(--f-txt)}
+.kit-l{font:700 13.5px var(--f-txt);align-self:center;color:var(--doux)}
 .kit-types button[aria-pressed="true"]{background:#455a64;border-color:#455a64;color:#fff}
 .kit-opts button[aria-pressed="true"]{background:var(--rouge);border-color:var(--rouge);color:#fff}
 .astuce{background:var(--biere-fond);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;margin:4px 0 8px}
@@ -578,7 +579,7 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
       <li>Festivals : « Liste des festivals en France », ministère de la Culture, data.gouv.fr, Licence Ouverte 2.0. Positions au centre de la commune ; dates exactes sur le site de chaque festival.</li>
       <li>Adresses et recherche de lieu : Base Adresse Nationale / Géoplateforme IGN, Licence Ouverte 2.0.</li>
       <li>Kit de soirée (toilettes, distributeurs, taxis, pharmacies, points d'eau, urgences, police, défibrillateurs, parkings, vélos, gares) : © contributeurs OpenStreetMap (ODbL), interrogé à la demande.</li>
-      <li>Fonds de carte : © contributeurs OpenStreetMap. Bibliothèque Leaflet (licence BSD). Polices DM Sans, DM Mono et Shrikhand (SIL Open Font License).</li>
+      <li>Polices DM Sans, DM Mono et Shrikhand (SIL Open Font License).</li>
       <li>Météo : Open-Meteo.com (données CC BY 4.0), usage non commercial.</li>
       <li>La base des bars de La Piv' Hour est diffusée sous licence ODbL 1.0 : chacun peut la télécharger et la réutiliser aux mêmes conditions.</li>
     </ul>
@@ -590,7 +591,7 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
     <h4>Propriété intellectuelle</h4>
     <p>Les données citées restent sous leur licence d'origine (voir « Sources des données »). Le nom, le logo, la mise en page et les illustrations de La Piv' Hour appartiennent à l'éditeur. Les photos de la section « Le créateur » sont publiées avec l'accord des personnes représentées ; toute réutilisation est interdite.</p>
     <h4>Données personnelles</h4>
-    <p>Aucun compte, aucun cookie, aucune publicité, aucune mesure d'audience. Ta position ne sert qu'à la recherche du moment et n'est pas enregistrée (la recherche est gardée 1 heure en mémoire, sans rien qui t'identifie, pour aller plus vite). Tes favoris, tes villes, ton adresse pour « Je rentre » et une copie de la liste des bars sont gardés uniquement sur ton téléphone et ne nous sont jamais envoyés. Pour afficher la page, la carte, la météo et le « kit de soirée », ton navigateur contacte GitHub, les serveurs de cartes OpenStreetMap, le service Overpass (OpenStreetMap) et Open-Meteo, qui voient ton adresse IP comme pour tout site web. Les signalements sont anonymes : n'y écris pas de données personnelles ; ils sont conservés 6 mois au maximum puis effacés automatiquement. Conformément au RGPD et à la loi Informatique et Libertés, tu peux demander l'accès ou la suppression d'une information te concernant avec le bouton « ⚑ Signaler », et saisir la CNIL (cnil.fr) en cas de difficulté.</p>
+    <p>Aucun compte, aucun cookie, aucune publicité, aucune mesure d'audience. Ta position ne sert qu'à la recherche du moment et n'est pas enregistrée (la recherche est gardée 1 heure en mémoire, sans rien qui t'identifie, pour aller plus vite). Tes favoris, tes villes, ton adresse pour « Je rentre » et une copie de la liste des bars sont gardés uniquement sur ton téléphone et ne nous sont jamais envoyés. Pour afficher la page, la météo et le « kit de soirée », ton navigateur contacte GitHub, le service Overpass (OpenStreetMap) et Open-Meteo, qui voient ton adresse IP comme pour tout site web. Les signalements sont anonymes : n'y écris pas de données personnelles ; ils sont conservés 6 mois au maximum puis effacés automatiquement. Conformément au RGPD et à la loi Informatique et Libertés, tu peux demander l'accès ou la suppression d'une information te concernant avec le bouton « ⚑ Signaler », et saisir la CNIL (cnil.fr) en cas de difficulté.</p>
     <h4>Alcool</h4>
     <p>Site réservé aux personnes majeures. L'abus d'alcool est dangereux pour la santé, à consommer avec modération. La vente d'alcool aux mineurs est interdite. Pendant les happy hours, les bars doivent aussi proposer des boissons sans alcool à prix réduit. Besoin d'aide : Alcool Info Service, 0 980 980 930 (appel anonyme et non surtaxé).</p>
     <h4>Droit applicable</h4>
@@ -1069,7 +1070,7 @@ function rendreOnglets(L){
 
 function rendreAutour(){
   const L = elementsAutour(); let vue = onglet === 'tout' ? L : onglet === 'fav' ? L.filter(estFav) : onglet === 'kit' ? kitItems() : L.filter(x => x.cat === onglet);
-  if(onglet === 'kit' && pos && !kitData) chargerKit();
+  if(onglet === 'kit' && pos && (!kitData || kitData.r !== kitR)) chargerKit();
   rendreKitFiltres();
   if(vueJour) vue = vue.filter(x => x.ev && x.ev.date).sort((a, b) => a.ev.date.localeCompare(b.ev.date) || a.d - b.d);
   rendreOnglets(L);
@@ -1118,6 +1119,7 @@ function chargerLeaflet(){
   return leafletOk;
 }
 async function dessinerCarte(vue){
+  $('carte-wrap').hidden = true; return;   // carte retirée (gênait le défilement) : « Y aller » ouvre l'itinéraire
   try{ await chargerLeaflet(); }catch(e){ $('carte-wrap').hidden = true; return; }
   if(!window.L || !pos) return;
   $('carte-wrap').hidden = false;
@@ -1128,7 +1130,8 @@ async function dessinerCarte(vue){
   }
   coucheL.clearLayers();
   L.marker([pos.lat, pos.lon], { icon: L.divIcon({ className: 'moi', html: '' }), title: 'Toi', zIndexOffset: 1000 }).addTo(coucheL);
-  L.circle([pos.lat, pos.lon], { radius: rayon * 1000, color: '#c2185b', weight: 1, fillOpacity: .05 }).addTo(coucheL);
+  const rC = onglet === 'kit' ? kitR : rayon;
+  L.circle([pos.lat, pos.lon], { radius: rC * 1000, color: '#c2185b', weight: 1, fillOpacity: .05 }).addTo(coucheL);
   vue.slice(0, onglet === 'kit' ? 80 : 250).forEach(it => {
     const ic = el('span', '', it.k ? KIT[it.k.t].e : it.cat === 'boite' && it.ev ? EMO.soiree : EMO[it.salle ? 'salle' : it.cat]);
     const m = L.marker([it.la, it.lo], { icon: L.divIcon({ className: 'pin c-' + it.cat, html: ic.outerHTML }), title: it.nom });
@@ -1137,7 +1140,7 @@ async function dessinerCarte(vue){
     m.bindPopup(p); m.addTo(coucheL);
   });
   carteL.invalidateSize();
-  carteL.fitBounds(L.latLng(pos.lat, pos.lon).toBounds(rayon * 2000), { padding: [10, 10] });
+  carteL.fitBounds(L.latLng(pos.lat, pos.lon).toBounds(rC * 2000), { padding: [10, 10] });
 }
 
 // ----- position -----
@@ -1452,25 +1455,47 @@ const KIT = { toilets: { e: '🚻', l: 'Toilettes publiques' }, atm: { e: '💶'
               pharmacy: { e: '💊', l: 'Pharmacie' }, drinking_water: { e: '🚰', l: 'Point d’eau potable' }, urgences: { e: '🏥', l: 'Urgences (hôpital)' },
               police: { e: '👮', l: 'Police / gendarmerie' }, defib: { e: '🫀', l: 'Défibrillateur' }, parking: { e: '🅿️', l: 'Parking' },
               velo: { e: '🚲', l: 'Vélos en libre-service' }, gare: { e: '🚆', l: 'Gare' } };
-var kitData = null, kitEnCours = false, kitF = { type: 'tout', ouvert: false, gratuit: false, acces: false };
-function kitRayon(){ return Math.min(rayon, 5); }
+var kitData = null, kitEnCours = false, kitR = 5, kitF = { type: 'tout', ouvert: false, gratuit: false, acces: false };
+const KIT_LOIN = ['pharmacy', 'urgences', 'police', 'gare', 'taxi'];
+function kitRayon(){ return kitR; }
 async function chargerKit(){
   if(kitEnCours || !pos) return; kitEnCours = true;
-  const R = kitRayon() * 1000, p = pos, a = '(around:' + R + ',' + p.lat + ',' + p.lon + ')';
-  const q = '[out:json][timeout:30];(nwr' + a + '["amenity"~"^(toilets|atm|taxi|pharmacy|drinking_water|hospital|police|parking|bicycle_rental)$"];nwr' + a + '["emergency"="defibrillator"];nwr' + a + '["railway"="station"];);out center tags 1500;';
-  const j = await overpass(q);
+  const r = kitR, p = pos, a = '(around:' + (r * 1000) + ',' + p.lat + ',' + p.lon + ')';
+  const ok = x => km(p.lat, p.lon, x.la, x.lo) <= r && (r <= 5 || KIT_LOIN.includes(x.t));
+  let L = [], err = '', extras = false;
+  const mk = await fichier('data/kit/meta.json', null);
+  if(mk){
+    // préparé chaque semaine par le site : instantané, même si OpenStreetMap est en panne
+    const C = casesAutour(r).filter(k => mk.cases.includes(k));
+    L = (await Promise.all(C.map(k => fichier('data/kit/' + k + '.json', [])))).flat().filter(ok);
+    extras = r <= 5;
+  } else {
+    const q = r > 5
+      ? '[out:json][timeout:40];(nwr' + a + '["amenity"~"^(pharmacy|hospital|police|taxi)$"];nwr' + a + '["railway"="station"];);out center tags 2000;'
+      : '[out:json][timeout:30];(nwr' + a + '["amenity"~"^(toilets|atm|taxi|pharmacy|drinking_water|hospital|police|parking|bicycle_rental)$"];nwr' + a + '["emergency"="defibrillator"];nwr' + a + '["railway"="station"];);out center tags 1500;';
+    const j = await overpass(q);
+    if(!j) err = 'Service OpenStreetMap momentanément indisponible, réessaie dans une minute.';
+    L = (j?.elements || []).map(objetKit).filter(Boolean);
+  }
   kitEnCours = false;
   if(p !== pos) return;
-  kitData = (j?.elements || []).map(e => { const t = e.tags || {}, la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon; if(la == null) return null;
-    let ty = t.emergency === 'defibrillator' ? 'defib' : t.railway === 'station' ? 'gare' : t.amenity === 'hospital' ? (t.emergency === 'yes' ? 'urgences' : null)
-      : t.amenity === 'bicycle_rental' ? 'velo' : t.amenity;
-    if(!ty || !KIT[ty]) return null;
-    if(ty === 'parking' && /^(private|no|customers|permit)$/.test(t.access || '')) return null;
-    return { t: ty, n: (t.name || '').slice(0, 80), h: (t.opening_hours || (ty === 'urgences' ? '24/7' : '')).slice(0, 160), fee: t.fee || '', wc: t.wheelchair || '',
-      op: (ty === 'atm' || ty === 'velo' ? (t.operator || t.brand || t.network || '') : '').slice(0, 60), cap: ty === 'parking' ? (t.capacity || '') : '',
-      ou: ty === 'defib' ? (t['defibrillator:location'] || t.description || '').slice(0, 140) : '', ind: t.indoor || '', la, lo }; }).filter(Boolean);
-  if(!j) kitData.err = 'Service OpenStreetMap momentanément indisponible, réessaie dans une minute.';
+  if(r !== kitR){ chargerKit(); return; }
+  kitData = L; kitData.r = r; if(err) kitData.err = err;
   rendreAutour();
+  if(extras){   // parkings et vélos : seulement en direct (trop nombreux pour être préparés), ajoutés dès qu'ils arrivent
+    const j = await overpass('[out:json][timeout:25];(nwr' + a + '["amenity"~"^(parking|bicycle_rental)$"];);out center tags 800;');
+    if(j && kitData === L){ j.elements.forEach(e => { const x = objetKit(e); if(x) L.push(x); }); rendreAutour(); }
+  }
+}
+function objetKit(e){
+  const t = e.tags || {}, la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon; if(la == null) return null;
+  const ty = t.emergency === 'defibrillator' ? 'defib' : t.railway === 'station' ? 'gare' : t.amenity === 'hospital' ? (t.emergency === 'yes' ? 'urgences' : null)
+    : t.amenity === 'bicycle_rental' ? 'velo' : t.amenity;
+  if(!ty || !KIT[ty]) return null;
+  if(ty === 'parking' && /^(private|no|customers|permit)$/.test(t.access || '')) return null;
+  return { t: ty, n: (t.name || '').slice(0, 80), h: (t.opening_hours || (ty === 'urgences' ? '24/7' : '')).slice(0, 160), fee: t.fee || '', wc: t.wheelchair || '',
+    op: (ty === 'atm' || ty === 'velo' ? (t.operator || t.brand || t.network || '') : '').slice(0, 60), cap: ty === 'parking' ? (t.capacity || '') : '',
+    ou: ty === 'defib' ? (t['defibrillator:location'] || t.description || '').slice(0, 140) : '', ind: t.indoor || '', la, lo };
 }
 function kitTous(){
   if(!kitData || !pos) return [];
@@ -1503,7 +1528,11 @@ function rendreKitFiltres(){
   const a1 = el('a', 'btn plein', '🔎 3237.fr'); a1.href = 'https://www.3237.fr/'; a1.target = '_blank'; a1.rel = 'noopener';
   const a2 = el('a', 'btn', '📞 Appeler le 3237'); a2.href = 'tel:3237'; a2.target = '_top';
   const ac = el('div', 'garde-a'); ac.append(a1, a2); g.append(ac, el('small', '', 'Service téléphonique payant. Urgence vitale : 15 ou 112.'));
-  z.replaceChildren(g, types, opts, el('p', 'doux petit', 'Rayon : ' + kitRayon() + ' km (change-le avec « Jusqu’à » plus haut, 5 km au plus). Données OpenStreetMap : ce qui n’y est pas renseigné (horaires, gratuité, accès) n’apparaît pas avec les filtres.'));
+  const dist = el('div', 'kit-opts'); dist.append(el('span', 'kit-l', 'Distance :'));
+  [5, 10, 20, 50].forEach(v => { const b = el('button', '', v + ' km'); b.setAttribute('aria-pressed', kitR === v ? 'true' : 'false');
+    b.onclick = () => { if(kitR === v) return; kitR = v; if(v > 5 && !KIT_LOIN.includes(kitF.type) && kitF.type !== 'tout') kitF.type = 'pharmacy'; rendreAutour(); }; dist.append(b); });
+  z.replaceChildren(g, dist, types, opts, el('p', 'doux petit', (kitR > 5 ? 'Au-delà de 5 km, seuls les pharmacies, urgences, police, gares et taxis sont cherchés. ' : '') +
+    'Données OpenStreetMap : ce qui n’y est pas renseigné (horaires, gratuité, accès) n’apparaît pas avec les filtres.'));
 }
 // ----- vue jour par jour -----
 var vueJour = false;

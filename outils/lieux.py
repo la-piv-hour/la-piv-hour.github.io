@@ -4,7 +4,7 @@ Appelé par evenements.py. Écrit data/osm/<lat>_<lon>.json, data/fest/<lat>_<lo
 - OpenStreetMap n'est interrogé qu'une fois par semaine (politesse envers le service Overpass) ;
   entre-temps, ou si Overpass est en panne, on reprend les fichiers déjà publiés.
 """
-import csv, datetime, io, json, math, os, re, urllib.request, urllib.parse
+import csv, datetime, io, json, math, os, re, time, urllib.request, urllib.parse
 
 SITE = 'https://la-piv-hour.github.io/'
 UA = {'User-Agent': 'la-piv-hour (site personnel non commercial ; https://la-piv-hour.github.io/)'}
@@ -149,3 +149,74 @@ def festivals(dest, auj):
             'p': txt(x[c['Période principale de déroulement du festival']], 80), 'g': genre, 'w': lien(x[c['Site internet du festival']])[:300],
             'b': bool(re.search(r'banda|pe[ñn]a|feria|fanfare', nom + ' ' + genre, re.I))})
     return ecrire(dest, 'fest', out, {'maj': auj.isoformat(), 'source': 'Ministère de la Culture, data.gouv.fr, Licence Ouverte 2.0'})
+
+
+# ---------- kit de soirée : services utiles (OpenStreetMap, ODbL), rafraîchis chaque semaine ----------
+KIT_Q = {
+    'pharmacy': 'nwr["amenity"="pharmacy"](area.fr);',
+    'urgences': 'nwr["amenity"="hospital"]["emergency"="yes"](area.fr);',
+    'police': 'nwr["amenity"="police"](area.fr);',
+    'taxi': 'nwr["amenity"="taxi"](area.fr);',
+    'gare': 'nwr["railway"="station"]["station"!="subway"](area.fr);',
+    'toilets': 'nwr["amenity"="toilets"](area.fr);',
+    'atm': 'nwr["amenity"="atm"](area.fr);',
+    'drinking_water': 'nwr["amenity"="drinking_water"](area.fr);',
+    'defib': 'nwr["emergency"="defibrillator"](area.fr);',
+}
+
+
+def kit_objet(ty, e):
+    t = e.get('tags', {})
+    la = e.get('lat', (e.get('center') or {}).get('lat'))
+    lo = e.get('lon', (e.get('center') or {}).get('lon'))
+    if la is None or lo is None:
+        return None
+    if ty == 'toilets' and t.get('access') in ('private', 'no', 'customers'):
+        return None
+    x = {'t': ty, 'la': round(la, 5), 'lo': round(lo, 5)}
+    for cle, src, n in (('n', 'name', 80), ('h', 'opening_hours', 160), ('fee', 'fee', 10), ('wc', 'wheelchair', 10), ('ind', 'indoor', 10)):
+        if t.get(src):
+            x[cle] = txt(t[src], n)
+    if ty == 'urgences' and 'h' not in x:
+        x['h'] = '24/7'
+    if ty == 'atm' and (t.get('operator') or t.get('brand')):
+        x['op'] = txt(t.get('operator') or t.get('brand'), 60)
+    if ty == 'defib' and (t.get('defibrillator:location') or t.get('description')):
+        x['ou'] = txt(t.get('defibrillator:location') or t.get('description'), 140)
+    return x
+
+
+def kit(dest, auj):
+    meta, cases = precedent('kit')
+    if meta and cases and (auj - datetime.date.fromisoformat(meta['maj'])).days < 7:
+        print('kit de soirée : on garde la version du', meta['maj'])
+        return ecrire(dest, 'kit', cases, {k: v for k, v in meta.items() if k not in ('cases', 'n')})
+    out, rate = {}, []
+    for ty, q in KIT_Q.items():
+        req = '[out:json][timeout:600][maxsize:1073741824];area["ISO3166-1"="FR"][admin_level=2]->.fr;(' + q + ');out center tags;'
+        j = None
+        for u in OVERPASS:
+            try:
+                j = json.loads(lire(u, 700, urllib.parse.urlencode({'data': req}).encode()))
+                if not j.get('elements'):
+                    raise ValueError('vide')
+                break
+            except Exception as e:
+                print('Overpass', ty, u, e)
+                j = None
+        if not j:
+            rate.append(ty)
+            continue
+        for e in j['elements']:
+            x = kit_objet(ty, e)
+            if x:
+                out.setdefault(case(x['la'], x['lo']), []).append(x)
+        time.sleep(5)
+    if rate:
+        if cases:
+            print('kit : Overpass incomplet (' + ', '.join(rate) + '), on garde la version du', meta['maj'])
+            return ecrire(dest, 'kit', cases, {k: v for k, v in meta.items() if k not in ('cases', 'n')})
+        if len(rate) == len(KIT_Q):
+            print('kit : Overpass indisponible, l\'appli cherchera en direct')
+            return 0
+    return ecrire(dest, 'kit', out, {'maj': auj.isoformat(), 'manque': rate, 'source': '© contributeurs OpenStreetMap, ODbL 1.0'})

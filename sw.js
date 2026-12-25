@@ -1,9 +1,9 @@
 // La Piv' Hour — service worker : ouverture instantanée et hors connexion (page + fichiers fixes).
 // Les données (bars, recherche) passent toujours par le réseau ; l'appli garde déjà sa propre copie locale.
-const VERSION = 'piv-v3.4.1';
+const VERSION = 'piv-v3.5.1';
 const FIXES = ['./', 'index.html', 'fonts.css', 'manifest.webmanifest', 'icons/logo.svg', 'icons/icon-192.png', 'icons/favicon-48.png',
   'fonts/DMSans-latin.woff2', 'fonts/Shrikhand-400-latin.woff2', 'fonts/DMMono-500-latin.woff2',
-  'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css'];
+  ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FIXES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== VERSION).map(n => caches.delete(n)))).then(() => self.clients.claim()));
