@@ -411,9 +411,9 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
   </div>
   <div class="onglets" id="onglets" role="group" aria-label="Que cherches-tu ?"></div>
   <div class="carte-wrap" id="carte-wrap" hidden><div id="carte" aria-label="Carte des lieux autour de toi"></div></div>
-  <div class="vue-bar"><p class="resume" id="a-resume"></p><button class="vue-jour" id="vue-jour" aria-pressed="false">🗓️ Par jour</button></div>
+  <div class="vue-bar"><p class="resume" id="a-resume"></p><button class="vue-jour" id="vue-jour" aria-pressed="false" hidden>🗓️ Par jour</button></div>
   <div id="a-liste" class="grille"></div>
-  <p class="credits">Bars, boîtes et happy hours : © contributeurs OpenStreetMap (ODbL). Fêtes, concerts, spectacles, expos et marchés : DATAtourisme, offices de tourisme (Licence Ouverte 2.0), mis à jour chaque nuit. Festivals : ministère de la Culture (data.gouv.fr, Licence Ouverte). Adresses : Base Adresse Nationale / IGN (Licence Ouverte). Concerts avec billets<span id="cred-tm" hidden> : Ticketmaster</span>. Vérifie toujours auprès de l'organisateur avant de te déplacer.</p>
+  <p class="credits">Bars, boîtes et happy hours : © contributeurs OpenStreetMap (ODbL). Fêtes, concerts, spectacles, expos et marchés : DATAtourisme, offices de tourisme (Licence Ouverte 2.0), mis à jour chaque nuit. Festivals : ministère de la Culture (data.gouv.fr, Licence Ouverte). Adresses : Base Adresse Nationale / IGN (Licence Ouverte). <span id="cred-tm" hidden>Concerts avec billets : Ticketmaster. </span>Vérifie toujours auprès de l'organisateur avant de te déplacer.</p>
 </section>
 
 <section class="wrap bloc" aria-labelledby="t-villes">
@@ -1130,7 +1130,7 @@ async function dessinerCarte(vue){
 async function allerA(p, label){
   pos = { lat: p.lat, lon: p.lon }; autourData = null;
   const ou = $('ou'); ou.textContent = ''; ou.append('📍 ', el('b', '', label), ' · rayon ' + rayon + ' km');
-  kitData = null; rendreAutour(); rendre(); chargerEvDT(); majRebours();
+  kitData = null; majVueJour(); rendreAutour(); rendre(); chargerEvDT(); majRebours();
   try{ const p = pos; const loc = await autourLocal(p, rayon); if(p !== pos) return; autourData = loc || await gs('autour', pos.lat, pos.lon, rayon); }
   catch(e){ autourData = { lieux: [], festivals: [], concerts: [], erreurs: ['Recherche impossible pour le moment, réessaie.'], rayonLieux: rayon }; }
   $('cred-tm').hidden = !autourData.ticketmaster; meteo();
@@ -1462,7 +1462,7 @@ function jourTitre(iso){
   const s = iso === t ? "Aujourd'hui" : iso === dem ? 'Demain' : dateFr(iso);
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
-function majVueJour(){ $('vue-jour').setAttribute('aria-pressed', vueJour ? 'true' : 'false'); $('vue-jour').textContent = vueJour ? '📍 Par distance' : '🗓️ Par jour'; }
+function majVueJour(){ $('vue-jour').hidden = !pos; $('vue-jour').setAttribute('aria-pressed', vueJour ? 'true' : 'false'); $('vue-jour').textContent = vueJour ? '📍 Par distance' : '🗓️ Par jour'; }
 $('vue-jour').onclick = () => { vueJour = !vueJour; majVueJour(); rendreAutour(); };
 // ----- aller à la section « On sort où » -----
 function versAutour(){ $('autour').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); if(!pos) $('geo').click(); }
