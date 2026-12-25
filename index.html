@@ -1065,12 +1065,13 @@ function carteAutour(it){
     ligne('🗓️', f.p ? f.p.replace(/^./, s => s.toUpperCase()) : 'Période non indiquée', 'quand');
     ligne('🎶', f.g);
     ligne('📍', f.v);
-    lien = lienSur(f.w);
+    lien = '';   // sites du fichier 2025 souvent périmés ou rachetés : on propose une recherche à jour
   }
   c.append(info);
-  const pied = el('div', 'pied'), src = el('span', '', it.ev?.src ? 'Source : ' + it.ev.src : it.f ? 'Dates exactes sur le site' : it.x || it.k ? 'OpenStreetMap' : it.ev ? 'Ajouté par un visiteur' : (it.b.aVerifier ? 'À vérifier' : ''));
+  const pied = el('div', 'pied'), src = el('span', '', it.ev?.src ? 'Source : ' + it.ev.src : it.f ? 'Dates à vérifier sur le site du festival' : it.x || it.k ? 'OpenStreetMap' : it.ev ? 'Ajouté par un visiteur' : (it.b.aVerifier ? 'À vérifier' : ''));
   const act = el('div', 'act');
   if(lien){ const a = el('a', '', it.ev || it.f ? 'Infos & billets' : 'Site'); a.href = lien; a.target = '_blank'; a.rel = 'noopener'; act.append(a); }
+  if(it.f){ const a = el('a', '', '🔎 Chercher ce festival'); a.href = 'https://www.google.com/search?q=' + encodeURIComponent(it.f.n + ' ' + (it.f.v || '') + ' ' + new Date().getFullYear()); a.target = '_blank'; a.rel = 'noopener'; act.append(a); }
   const y = el('a', '', '🧭 Y aller'); y.href = aller(it.la, it.lo); y.target = '_blank'; y.rel = 'noopener'; act.append(y);
   if(it.k){ pied.append(src, act); c.append(pied); return c; }
   act.append(boutonFav(it), boutonPartage(it)); if(it.ev && it.ev.date) act.append(boutonAgenda(it.ev));
