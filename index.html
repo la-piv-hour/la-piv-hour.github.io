@@ -315,9 +315,7 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 .nav-bas{position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(6,1fr);background:var(--surface);border-top:3px solid var(--rouge);box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
 .nav-bas button{border:0;background:transparent;color:var(--fg);display:grid;justify-items:center;gap:1px;padding:5px 2px;border-radius:12px;font:700 11.5px var(--f-txt)}
 .nav-bas button i{font-style:normal;font-size:22px;line-height:1.1}
-.nav-bas button i.aa{font:400 19px var(--f-titre);color:var(--rouge)}
 .nav-bas button[aria-current="true"],.nav-bas button[aria-pressed="true"]{background:var(--rouge);color:#fff}
-.nav-bas button[aria-pressed="true"] i.aa{color:var(--or)}
 .nav-bas button:focus-visible{outline:3px solid var(--or);outline-offset:-3px}
 .moment{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:rgba(0,0,0,.22);border:2px dashed rgba(255,255,255,.55);border-radius:16px;padding:10px 14px;margin:4px 0 14px;font:700 16px var(--f-txt);color:#fff}
 .moment span{flex:1 1 180px;min-width:0}
@@ -531,11 +529,11 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
 </div>
 <nav class="nav-bas" id="nav-bas" aria-label="Navigation">
   <button data-n="accueil"><i>🏠</i><span>Accueil</span></button>
-  <button data-n="soir"><i>🌙</i><span>Ce soir</span></button>
   <button data-n="agenda"><i>🗓️</i><span>Agenda</span></button>
-  <button data-n="bars"><i>🍻</i><span>Bars</span></button>
   <button data-n="fav"><i>❤️</i><span>Favoris</span></button>
-  <button data-n="aa" id="nav-aa" aria-pressed="false"><i class="aa">A+</i><span>Texte</span></button>
+  <button data-n="kit"><i>🧭</i><span>Kit soirée</span></button>
+  <button data-n="rentrer"><i>🚕</i><span>Rentrer</span></button>
+  <button data-n="aa" id="nav-aa" aria-pressed="false" aria-label="Gros texte, pour mieux lire sans lunettes"><i>👓</i><span>Gros texte</span></button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <footer class="pied-site">
@@ -1462,13 +1460,14 @@ async function chargerKit(){
   if(kitEnCours || !pos) return; kitEnCours = true;
   const r = kitR, p = pos, a = '(around:' + (r * 1000) + ',' + p.lat + ',' + p.lon + ')';
   const ok = x => km(p.lat, p.lon, x.la, x.lo) <= r && (r <= 5 || KIT_LOIN.includes(x.t));
-  let L = [], err = '', extras = false;
+  let L = [], err = '', extras = false, manque = [];
   const mk = await fichier('data/kit/meta.json', null);
   if(mk){
     // préparé chaque semaine par le site : instantané, même si OpenStreetMap est en panne
     const C = casesAutour(r).filter(k => mk.cases.includes(k));
     L = (await Promise.all(C.map(k => fichier('data/kit/' + k + '.json', [])))).flat().filter(ok);
     extras = r <= 5;
+    manque = (mk.manque || []).filter(x => r <= 5 || KIT_LOIN.includes(x));
   } else {
     const q = r > 5
       ? '[out:json][timeout:40];(nwr' + a + '["amenity"~"^(pharmacy|hospital|police|taxi)$"];nwr' + a + '["railway"="station"];);out center tags 2000;'
@@ -1482,8 +1481,11 @@ async function chargerKit(){
   if(r !== kitR){ chargerKit(); return; }
   kitData = L; kitData.r = r; if(err) kitData.err = err;
   rendreAutour();
-  if(extras){   // parkings et vélos : seulement en direct (trop nombreux pour être préparés), ajoutés dès qu'ils arrivent
-    const j = await overpass('[out:json][timeout:25];(nwr' + a + '["amenity"~"^(parking|bicycle_rental)$"];);out center tags 800;');
+  if(extras || manque.length){   // parkings, vélos et types pas encore préparés : en direct, ajoutés dès qu'ils arrivent
+    const am = (extras ? ['parking', 'bicycle_rental'] : []).concat(manque.filter(x => !['gare', 'defib', 'urgences'].includes(x)));
+    const part = (am.length ? 'nwr' + a + '["amenity"~"^(' + am.join('|') + ')$"];' : '') + (manque.includes('gare') ? 'nwr' + a + '["railway"="station"];' : '') +
+      (manque.includes('defib') ? 'nwr' + a + '["emergency"="defibrillator"];' : '') + (manque.includes('urgences') ? 'nwr' + a + '["amenity"="hospital"];' : '');
+    const j = part ? await overpass('[out:json][timeout:25];(' + part + ');out center tags 1200;') : null;
     if(j && kitData === L){ j.elements.forEach(e => { const x = objetKit(e); if(x) L.push(x); }); rendreAutour(); }
   }
 }
@@ -1657,8 +1659,10 @@ document.querySelectorAll('.nav-bas button').forEach(b => b.onclick = () => {
   if(!$('tous-bars').hidden && n !== 'bars') fermerBars();
   if(n === 'accueil'){ scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if(n === 'bars'){ ouvrirBars(); return; }
+  if(n === 'rentrer'){ $('rentrer-h').click(); return; }
+  if(n === 'kit'){ $('kit-h').click(); return; }
   if(n === 'soir'){ choisirQuand('auj'); onglet = 'tout'; vueJour = false; }
-  if(n === 'agenda'){ if(quand.k === 'tout' || quand.k === 'auj') choisirQuand('7'); onglet = 'tout'; vueJour = true; }
+  if(n === 'agenda'){ if(quand.k === 'tout') choisirQuand('7'); onglet = 'tout'; vueJour = true; }
   if(n === 'fav'){ onglet = 'fav'; vueJour = false; }
   majVueJour(); rendreAutour(); versAutour();
 });
