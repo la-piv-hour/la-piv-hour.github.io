@@ -140,9 +140,10 @@ select{border:1px solid var(--ligne);background:var(--surface);color:var(--fg);b
 .tb-x{border:0;background:#fff;color:var(--rouge);font:700 16px var(--f-txt);border-radius:999px;padding:9px 18px}
 .tb-x:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .tous-bars .filtres{top:0}
-.kit-ou{display:grid;gap:8px;background:linear-gradient(135deg,#8f0a12,#d7141a 60%,#ff3b30);color:#fff;border-radius:18px;padding:14px;box-shadow:4px 4px 0 var(--or)}
+.kit-ou{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:8px;background:linear-gradient(135deg,#8f0a12,#d7141a 60%,#ff3b30);color:#fff;border-radius:18px;padding:14px;box-shadow:4px 4px 0 var(--or)}
 .kit-ou b{font:700 17px var(--f-txt)}
-.kit-ou-l{display:flex;gap:8px}
+.kit-ou-l{display:flex;gap:8px;min-width:0}
+.kit-ou-l .btn{flex:none}
 .kit-ou input{flex:1;min-width:0;border:3px solid var(--or);background:#fff;color:#2a1414;border-radius:999px;padding:12px 16px;font:500 17px var(--f-txt)}
 .kit-ou input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .kit-ou .btn{border-radius:999px;padding:10px 16px;font:700 15px var(--f-txt)}
@@ -154,7 +155,7 @@ select{border:1px solid var(--ligne);background:var(--surface);color:var(--fg);b
 .radar.appel .f-lieu input::placeholder{color:#8a6a60}
 @keyframes appel{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,.9)}50%{box-shadow:0 0 0 10px rgba(255,210,63,0)}}
 @media (prefers-reduced-motion:reduce){.radar.appel .f-lieu input{animation:none}}
-.kit-filtres{display:grid;gap:8px;margin:6px 0 4px}
+.kit-filtres{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:6px 0 4px;min-width:0}
 .garde{display:grid;gap:6px;background:var(--biere-fond);border:2px solid var(--rouge);border-radius:16px;padding:12px 14px;box-shadow:4px 4px 0 var(--or)}
 .garde b{font:700 16px var(--f-txt);color:var(--rouge)}.garde span{font-size:14px}.garde small{font-size:12.5px;color:var(--doux)}
 .garde-a{display:flex;flex-wrap:wrap;gap:8px}.garde-a a{text-decoration:none;border-radius:999px;padding:8px 14px;font:700 14px var(--f-txt)}
@@ -1080,7 +1081,7 @@ function rendreOnglets(L){
   $('onglets').replaceChildren(...CATS.map(c => {
     const b = el('button', 'onglet'); b.dataset.o = c.k; b.setAttribute('aria-pressed', onglet === c.k ? 'true' : 'false');
     b.append(el('span', 'o-e', c.e), el('span', 'o-l', c.l)); if(pos || c.k === 'fav') b.append(el('em', '', String(pos ? n(c.k) : favoris().length)));
-    b.onclick = () => { onglet = c.k; rendreAutour(); };
+    b.onclick = () => { onglet = c.k; rendreAutour(); const cible = !pos || onglet === 'kit' ? $('kit-filtres') : $('a-resume'); setTimeout(() => cible.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }), 50); };
     return b;
   }));
 }
@@ -1533,9 +1534,10 @@ function kitOk(x, sansType){
 }
 function kitItems(){ return kitTous().filter(x => kitOk(x)).sort((a, b) => a.d - b.d); }
 function rendreKitFiltres(){
-  const z = $('kit-filtres'); z.hidden = onglet !== 'kit'; $('vue-jour').hidden = !pos || onglet === 'kit'; if(z.hidden) return;
+  const z = $('kit-filtres'); z.hidden = onglet !== 'kit' && !!pos; $('vue-jour').hidden = !pos || onglet === 'kit'; if(z.hidden) return;
   const ou = el('form', 'kit-ou'); ou.noValidate = true;
-  const tit = el('b', '', pos ? '📍 Autour de : ' + (lieuNom || 'ta position') : '🧭 Où es-tu ? On cherche autour de toi');
+  const nomO = (CATS.find(c => c.k === onglet) || {}).l || '';
+  const tit = el('b', '', pos ? '📍 Autour de : ' + (lieuNom || 'ta position') : (onglet === 'kit' ? '🧭 Kit de soirée' : onglet === 'tout' ? '📍 Sorties' : (CATS.find(c => c.k === onglet) || {}).e + ' ' + nomO) + ' : où es-tu ?');
   const inp = el('input'); inp.type = 'search'; inp.placeholder = pos ? 'Changer de ville…' : 'Ta ville, ex. Marmande'; inp.setAttribute('aria-label', 'Ville ou adresse'); inp.maxLength = 120;
   const go = el('button', 'btn plein', '🔎 Chercher'); go.type = 'submit';
   const geo = el('button', 'kit-geo', pos ? '📍 Ma position actuelle' : '📍 Me localiser'); geo.type = 'button'; geo.onclick = () => $('geo').click();
@@ -1612,7 +1614,7 @@ async function surprise(){
   $('sur-carte').replaceChildren(carteAutour(it)); $('voile-surprise').hidden = false; $('sur-encore').hidden = false; $('sur-encore').focus();
 }
 $('surprise').onclick = surprise;
-$('kit-h').onclick = () => { onglet = 'kit'; vueJour = false; majVueJour(); rendreAutour(); $('kit-filtres').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('kit-h').onclick = () => { onglet = 'kit'; vueJour = false; majVueJour(); rendreAutour(); setTimeout(() => $('kit-filtres').scrollIntoView({ behavior: 'smooth', block: pos ? 'start' : 'center' }), 50); };
 $('sur-encore').onclick = surprise;
 $('sur-ferme').onclick = () => { $('voile-surprise').hidden = true; };
 document.addEventListener('keydown', e => { if(e.key === 'Escape') $('voile-surprise').hidden = true; });
