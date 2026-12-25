@@ -235,3 +235,50 @@ def kit(dest, auj):
         return 0
     # « manque » non vide : nouvel essai la nuit suivante ; l'appli cherche ces types en direct
     return ecrire(dest, 'kit', out, {'maj': meta['maj'] if recent else auj.isoformat(), 'manque': rate, 'source': '© contributeurs OpenStreetMap, ODbL 1.0'})
+
+
+# ---------- sources officielles ajoutées au kit (chaque nuit) ----------
+def _proche(x, L, m):
+    for y in L:
+        if abs(x['la'] - y['la']) < 0.002 and abs(x['lo'] - y['lo']) < 0.003 and \
+           math.hypot((x['la'] - y['la']) * 111000, (x['lo'] - y['lo']) * 111000 * math.cos(math.radians(x['la']))) < m:
+            return True
+    return False
+
+
+def kit_officiel(dest):
+    import sources
+    d = os.path.join(dest, 'data', 'kit')
+    meta = {'maj': datetime.date.today().isoformat(), 'manque': list(KIT_Q), 'source': '© contributeurs OpenStreetMap, ODbL 1.0'}
+    cases = {}
+    if os.path.exists(os.path.join(d, 'meta.json')):
+        meta = json.load(open(os.path.join(d, 'meta.json'), encoding='utf-8'))
+        for k in meta['cases']:
+            cases[k] = json.load(open(os.path.join(d, k + '.json'), encoding='utf-8'))
+    # on retire ce qui venait des sources officielles la nuit d'avant (remplacé par la version du jour)
+    for k in cases:
+        cases[k] = [x for x in cases[k] if x.get('s') not in ('finess', 'geodae', 'paris')]
+    sources_ok = []
+    try:
+        dae = sources.defib_geodae()
+        for k in cases:   # Géo'DAE, base officielle, remplace les défibrillateurs OpenStreetMap
+            cases[k] = [x for x in cases[k] if x['t'] != 'defib']
+        for x in dae:
+            cases.setdefault(case(x['la'], x['lo']), []).append(x)
+        sources_ok.append('defib')
+        print('Géo\'DAE :', len(dae))
+    except Exception as e:
+        print('Géo\'DAE indisponible', e)
+    for nom, f, ty, m in (('FINESS', sources.pharmacies_finess, 'pharmacy', 80), ('sanisettes Paris', sources.toilettes_paris, 'toilets', 30)):
+        try:
+            L, n = f(), 0
+            for x in L:
+                k = case(x['la'], x['lo'])
+                if not _proche(x, [y for y in cases.get(k, []) if y['t'] == ty], m):
+                    cases.setdefault(k, []).append(x); n += 1
+            sources_ok.append(ty)
+            print(nom, ':', len(L), 'dont', n, 'ajoutés')
+        except Exception as e:
+            print(nom, 'indisponible', e)
+    meta['manque'] = [t for t in (meta.get('manque') or []) if t not in sources_ok]
+    return ecrire(dest, 'kit', cases, {k: v for k, v in meta.items() if k not in ('cases', 'n')})

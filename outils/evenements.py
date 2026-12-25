@@ -130,6 +130,17 @@ def main():
               'id': row['URI_ID_du_POI'].rsplit('/', 1)[-1][:40]}
         cases.setdefault('%d_%d' % (math.floor(la), math.floor(lo)), []).append(ev)
         n += 1
+    # agendas officiels des villes (Nantes, Paris, Orléans), sans doublon avec DATAtourisme
+    import sources
+    nv = 0
+    for ev in sources.evenements_villes(auj, fin):
+        cle = (ev['t'].lower(), round(ev['la'], 3), round(ev['lo'], 3))
+        if cle in vus:
+            continue
+        vus.add(cle)
+        cases.setdefault('%d_%d' % (math.floor(ev['la']), math.floor(ev['lo'])), []).append(ev)
+        n += 1; nv += 1
+    print(nv, 'événements des agendas officiels des villes')
     os.makedirs(os.path.join(dest, 'data', 'ev'), exist_ok=True)
     for k, L in cases.items():
         L.sort(key=lambda e: e['o'][0])
@@ -142,6 +153,7 @@ def main():
     print(lieux.festivals(dest, auj), 'festivals')
     print(lieux.bars(dest, auj), 'bars, pubs, boîtes et salles OpenStreetMap')
     print(lieux.kit(dest, auj), 'adresses du kit de soirée')
+    print(lieux.kit_officiel(dest), 'adresses du kit avec les sources officielles')
     if n < 1000:
         raise SystemExit('Trop peu d\'événements : on garde la version publiée.')
 
