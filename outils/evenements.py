@@ -24,7 +24,9 @@ TYPES = [  # (type La Piv' Hour, catégories DATAtourisme) — le premier qui co
     ('spectacle', {'ShowEvent', 'TheaterEvent', 'Cinema', 'ScreeningEvent', 'DanceEvent', 'CircusEvent', 'Theater'}),
     ('sortie', {'SportsEvent', 'SportsCompetition', 'Rambling', 'ChildrensEvent', 'Visit', 'Conference', 'Reading', 'Game', 'OpenDay', 'CulturalEvent', 'EntertainmentAndEvent'}),
 ]
-BANDA = re.compile(r'\b(banda|bandas|pe[ñn]a|pe[ñn]as|fanfare|f[ée]ria|ferias|txaranga|harmonie)\b', re.I)
+BANDA = re.compile(r'\b(banda|bandas|pe[ñn]a|pe[ñn]as|fanfare|f[ée]ria|ferias|txaranga|charanga)\b', re.I)
+ANNULE = re.compile(r'\bannul[ée]e?s?\b|\breport[ée]e?s?\b', re.I)
+PAS_BANDA = re.compile(r'cin[ée]ma|s[ée]ance|film|projection|conte|lecture|atelier|loto|photo', re.I)
 EMAIL = re.compile(r'[\w.+-]+@[\w-]+\.[\w.-]+')
 TEL = re.compile(r'(?:\+33\s?|0)[1-9](?:[\s.-]?\d{2}){4}')
 URL_OK = re.compile(r'^https://[^\s"\'<>|#]+$')
@@ -102,7 +104,9 @@ def main():
         if not occ:
             continue
         desc = propre(row['Description'], 220)
-        if ty != 'concert' and BANDA.search(titre + ' ' + desc):
+        if ANNULE.search(titre):
+            continue
+        if ty not in ('concert', 'spectacle') and BANDA.search(titre) and not PAS_BANDA.search(titre):
             ty = 'banda'
         lien = ''
         for c in row['Contacts_du_POI'].split('|'):

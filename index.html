@@ -298,6 +298,63 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;
 .etat.ouvert{background:var(--vert-fond);color:var(--vert)}
 .etat.ferme{background:var(--p5f);color:var(--p5)}
 @media (max-width:520px){.onglet[data-o="tout"]{grid-column:span 2}.onglet[data-o="fav"]{flex-direction:column;font-size:14px;min-height:56px}}
+
+/* ---------- v3.2 : barre du bas, nuit, surprise, rebours, grandes dates, affiches, texte agrandi ---------- */
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.nav-bas{position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(6,1fr);background:var(--surface);border-top:3px solid var(--rouge);box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+.nav-bas::before{content:"";position:absolute;left:0;right:0;top:-11px;height:8px;background:repeating-linear-gradient(90deg,var(--rouge) 0 14px,#fff 14px 28px,var(--or) 28px 42px,var(--vert-b) 42px 56px);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);opacity:.9;pointer-events:none}
+.nav-bas button{border:0;background:transparent;color:var(--fg);display:grid;justify-items:center;gap:1px;padding:5px 2px;border-radius:12px;font:700 11.5px var(--f-txt)}
+.nav-bas button i{font-style:normal;font-size:22px;line-height:1.1}
+.nav-bas button i.aa{font:400 19px var(--f-titre);color:var(--rouge)}
+.nav-bas button[aria-current="true"],.nav-bas button[aria-pressed="true"]{background:var(--rouge);color:#fff}
+.nav-bas button[aria-pressed="true"] i.aa{color:var(--or)}
+.nav-bas button:focus-visible{outline:3px solid var(--or);outline-offset:-3px}
+.moment{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:rgba(0,0,0,.22);border:2px dashed rgba(255,255,255,.55);border-radius:16px;padding:10px 14px;margin:4px 0 14px;font:700 16px var(--f-txt);color:#fff}
+.moment span{flex:1 1 180px;min-width:0}
+.hero-txt{min-width:0}
+@media (max-width:760px){.hero-in{grid-template-columns:minmax(0,1fr)!important}}
+.moment button{flex:none;border:0;border-radius:999px;background:#fff;color:var(--rouge);font:700 14px var(--f-txt);padding:7px 14px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.btn-hero.surprise{background:#fff;color:var(--rouge);border-color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.btn-hero.surprise:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.rebours{display:block;width:100%;margin-top:14px;text-align:left;border:0;border-radius:16px;background:var(--or);color:#3b0505;font:700 15px/1.35 var(--f-txt);padding:12px 16px;box-shadow:0 5px 0 var(--or-f)}
+.rebours b{font:400 20px var(--f-titre);display:block;color:var(--rouge)}
+.dates-nat{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px;scrollbar-width:none}
+.dates-nat span{flex:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:6px 12px;font:700 13px var(--f-txt);white-space:nowrap}
+.dates-nat span small{font:500 12px var(--f-num);color:var(--or);margin-left:6px}
+.vue-bar{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.vue-bar .resume{flex:1}
+.vue-jour{flex:none;border:2px solid var(--rouge);background:var(--surface);color:var(--rouge);border-radius:999px;padding:7px 14px;font:700 14px var(--f-txt)}
+.vue-jour[aria-pressed="true"]{background:var(--rouge);color:#fff}
+.jour-t{grid-column:1/-1;margin:14px 0 2px;font:400 24px var(--f-titre);color:var(--rouge);display:flex;align-items:center;gap:10px}
+.jour-t::after{content:"";flex:1;height:3px;background:repeating-linear-gradient(90deg,var(--or) 0 10px,transparent 10px 16px)}
+.bar{position:relative;overflow:hidden}
+.bar[data-c]{border-top-color:var(--c,var(--rouge))}
+.bar .deco{position:absolute;right:-6px;top:-8px;font-size:66px;line-height:1;opacity:.12;transform:rotate(14deg);pointer-events:none;user-select:none}
+.bar[data-c="hh"],.bar[data-c="bar"]{--c:#d98a06}.bar[data-c="boite"]{--c:#7b2ff7}.bar[data-c="concert"]{--c:#0b7ad1}.bar[data-c="festival"]{--c:#1e8a4c}
+.bar[data-c="banda"]{--c:#d7141a}.bar[data-c="fete"]{--c:#e4572e}.bar[data-c="spectacle"]{--c:#a3195b}.bar[data-c="expo"]{--c:#2a7f8f}.bar[data-c="marche"]{--c:#6b8e23}.bar[data-c="sortie"]{--c:#5b6c8f}.bar[data-c="kit"]{--c:#455a64}
+.bar[data-c] .cat{color:var(--c)}
+.pin.c-fete{border-color:#e4572e}.pin.c-spectacle{border-color:#a3195b}.pin.c-expo{border-color:#2a7f8f}.pin.c-marche{border-color:#6b8e23}.pin.c-sortie{border-color:#5b6c8f}.pin.c-kit{border-color:#455a64}
+.surprise-p{max-width:480px}
+.surprise-p #sur-carte .bar{box-shadow:5px 5px 0 var(--or)}
+/* texte agrandi */
+html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-site,.titre-s,.filtres,.voir-bars,.createur,.moment,.rebours,.dates-nat){zoom:1.18}
+/* mode nuit (20 h – 6 h) : néons de fête */
+:root.nuit{--bg:#12060f;--surface:#1f0c1a;--surface2:#2a1124;--ligne:#43203b;--fg:#fff1f6;--doux:#d9b8cc;--rouge:#ff2d6f;--rouge-f:#a3124a;--or:#ffd23f;--or-f:#b8860b;--biere:#ff2d6f;--biere-fond:#3a0d24;--biere-txt:#ffd23f;
+  --p1:#5ed28e;--p1f:#123222;--p3:#ffcf7a;--p3f:#3a2a0c;--p4:#ffa877;--p4f:#3d1d0d;--p5:#ff8a80;--p5f:#3d1514;color-scheme:dark}
+.nuit .hero{background:radial-gradient(circle at 14px 14px,rgba(255,45,111,.2) 3px,transparent 4px) 0 0/28px 28px,radial-gradient(130% 100% at 80% 0%,#6a1fa0 0%,#2e0b45 45%,#0d0410 100%)}
+.nuit .hero h1{text-shadow:0 0 10px #ff2d6f,0 0 28px #ff2d6f,0 4px 0 #7a0f3a}
+.nuit .radar{background:radial-gradient(circle at 12px 12px,rgba(255,255,255,.08) 2.5px,transparent 3.5px) 0 0/24px 24px,linear-gradient(135deg,#2e0b45,#6a1fa0 60%,#ff2d6f)}
+.nuit .tableau{box-shadow:0 0 0 4px rgba(255,210,63,.35),0 0 30px rgba(255,210,63,.35)}
+.nuit .bar{box-shadow:0 0 0 1px var(--ligne),0 0 18px rgba(255,45,111,.12)}
+.nuit .bar[data-c]{box-shadow:0 0 0 1px var(--ligne),0 -2px 14px -4px var(--c)}
+.nuit .titre-s{text-shadow:0 0 14px rgba(255,45,111,.6)}
+.nuit .fanions{background:var(--bg)}
+.nuit .leaflet-tile{filter:brightness(.75) invert(1) contrast(.9) hue-rotate(200deg) saturate(.6)}
+.nuit .moment button,.nuit .btn-hero.surprise{color:#a3124a}
+.nuit .nav-bas{box-shadow:0 -6px 24px rgba(255,45,111,.18)}
+.nuit .polaroid{box-shadow:0 0 30px rgba(255,45,111,.35),0 22px 50px rgba(0,0,0,.5)}
+@media (max-width:520px){.moment{font-size:15px}.vue-bar{flex-wrap:wrap}}
 </style>
 
 <section class="hero" aria-label="Accueil">
@@ -308,8 +365,10 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;
       <p class="sur">Le guide des bons vivants · France</p>
       <h1>La Piv'<br>Hour</h1>
       <p class="accroche">Où trinquer, chanter et danser ce soir ? Happy hours, bars, boîtes, concerts, festivals et bandas près de chez toi, avec les horaires et la distance. Y'a plus qu'à !</p>
+      <div class="moment" id="moment"><span id="moment-t"></span><button id="moment-go"></button></div>
       <div class="cta">
         <button class="btn-hero plein" id="go-maint">🍺 Où trinquer maintenant ?</button>
+        <button class="btn-hero surprise" id="surprise">🎲 Surprends-moi !</button>
         <button class="btn-hero" id="go-autour">📍 Autour de moi</button>
         <button class="btn-hero" id="installer-h" hidden>📲 Installer l'appli</button>
         <button class="btn-hero" id="rentrer-h">🚕 Je rentre</button>
@@ -320,6 +379,8 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;
       <div class="t-l"><b id="s-soir">–</b><span>encore à venir aujourd'hui</span></div>
       <div class="t-l t-pinte" hidden><b id="s-pinte">–</b><span id="s-pinte-ou">pinte la moins chère en ce moment</span></div>
     </div>
+      <button class="rebours" id="rebours" hidden></button>
+      <div class="dates-nat" id="dates-nat" aria-label="Les grandes dates de la fête"></div>
     </div>
     <figure class="polaroid">
       <span class="foulard" aria-hidden="true"></span>
@@ -350,7 +411,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;
   </div>
   <div class="onglets" id="onglets" role="group" aria-label="Que cherches-tu ?"></div>
   <div class="carte-wrap" id="carte-wrap" hidden><div id="carte" aria-label="Carte des lieux autour de toi"></div></div>
-  <p class="resume" id="a-resume"></p>
+  <div class="vue-bar"><p class="resume" id="a-resume"></p><button class="vue-jour" id="vue-jour" aria-pressed="false">📅 Par jour</button></div>
   <div id="a-liste" class="grille"></div>
   <p class="credits">Bars, boîtes et happy hours : © contributeurs OpenStreetMap (ODbL). Fêtes, concerts, spectacles, expos et marchés : DATAtourisme, offices de tourisme (Licence Ouverte 2.0), mis à jour chaque nuit. Festivals : ministère de la Culture (data.gouv.fr, Licence Ouverte). Adresses : Base Adresse Nationale / IGN (Licence Ouverte). Concerts avec billets<span id="cred-tm" hidden> : Ticketmaster</span>. Vérifie toujours auprès de l'organisateur avant de te déplacer.</p>
 </section>
@@ -450,6 +511,21 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;
     <div class="actions"><span></span><div><button type="button" class="btn plein" id="ios-ferme">OK</button></div></div>
   </div>
 </div>
+<div class="voile" id="voile-surprise" hidden>
+  <div class="panneau surprise-p" role="dialog" aria-labelledby="sur-t">
+    <h3 id="sur-t">🎲 Et si tu allais là ?</h3>
+    <div id="sur-carte"></div>
+    <div class="actions"><button type="button" class="btn" id="sur-ferme">Fermer</button><div><button type="button" class="btn plein" id="sur-encore">🎲 Encore !</button></div></div>
+  </div>
+</div>
+<nav class="nav-bas" id="nav-bas" aria-label="Navigation">
+  <button data-n="accueil"><i>🏠</i><span>Accueil</span></button>
+  <button data-n="soir"><i>🌙</i><span>Ce soir</span></button>
+  <button data-n="agenda"><i>📅</i><span>Agenda</span></button>
+  <button data-n="bars"><i>🍻</i><span>Bars</span></button>
+  <button data-n="fav"><i>❤️</i><span>Favoris</span></button>
+  <button data-n="aa" id="nav-aa" aria-pressed="false"><i class="aa">A+</i><span>Texte</span></button>
+</nav>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <footer class="pied-site">
   <div class="wrap">
@@ -490,6 +566,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;
       <li>Fêtes, concerts, spectacles, expositions, marchés et sorties : DATAtourisme, base nationale des offices de tourisme (ADN Tourisme), data.gouv.fr, Licence Ouverte 2.0. Mise à jour automatique chaque nuit ; seuls le nom, les dates, le lieu, une courte description et le site de l'organisateur sont repris (ni image, ni téléphone, ni e-mail).</li>
       <li>Festivals : « Liste des festivals en France », ministère de la Culture, data.gouv.fr, Licence Ouverte 2.0. Positions au centre de la commune ; dates exactes sur le site de chaque festival.</li>
       <li>Adresses et recherche de lieu : Base Adresse Nationale / Géoplateforme IGN, Licence Ouverte 2.0.</li>
+      <li>Kit de soirée (toilettes, distributeurs, taxis, pharmacies, points d'eau) : © contributeurs OpenStreetMap (ODbL), interrogé à la demande.</li>
       <li>Fonds de carte : © contributeurs OpenStreetMap. Bibliothèque Leaflet (licence BSD). Polices DM Sans, DM Mono et Shrikhand (SIL Open Font License).</li>
       <li>Météo : Open-Meteo.com (données CC BY 4.0), usage non commercial.</li>
       <li>La base des bars de La Piv' Hour est diffusée sous licence ODbL 1.0 : chacun peut la télécharger et la réutiliser aux mêmes conditions.</li>
@@ -498,7 +575,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;
     <h4>Responsabilité</h4>
     <p>Les informations sont données à titre indicatif, sans garantie d'exactitude ni d'exhaustivité : horaires, happy hours et événements peuvent changer sans préavis. Vérifie toujours auprès du lieu avant de te déplacer. Les liens vers d'autres sites (OpenStreetMap, sites des festivals, itinéraires, taxis) mènent vers des services indépendants de La Piv' Hour. Un signalement d'erreur ou de contenu illicite peut être fait à tout moment avec le bouton « ⚑ Signaler ».</p>
     <h4>Données personnelles</h4>
-    <p>Aucun compte, aucun cookie, aucune publicité, aucune mesure d'audience. Ta position ne sert qu'à la recherche du moment et n'est pas enregistrée (la recherche est gardée 1 heure en mémoire, sans rien qui t'identifie, pour aller plus vite). Tes favoris, tes villes, ton adresse pour « Je rentre » et une copie de la liste des bars sont gardés uniquement sur ton téléphone et ne nous sont jamais envoyés. Pour afficher la page, la carte et la météo, ton navigateur contacte GitHub, les serveurs de cartes OpenStreetMap et Open-Meteo, qui voient ton adresse IP comme pour tout site web. Les signalements sont anonymes : n'y écris pas de données personnelles.</p>
+    <p>Aucun compte, aucun cookie, aucune publicité, aucune mesure d'audience. Ta position ne sert qu'à la recherche du moment et n'est pas enregistrée (la recherche est gardée 1 heure en mémoire, sans rien qui t'identifie, pour aller plus vite). Tes favoris, tes villes, ton adresse pour « Je rentre » et une copie de la liste des bars sont gardés uniquement sur ton téléphone et ne nous sont jamais envoyés. Pour afficher la page, la carte, la météo et le « kit de soirée », ton navigateur contacte GitHub, les serveurs de cartes OpenStreetMap, le service Overpass (OpenStreetMap) et Open-Meteo, qui voient ton adresse IP comme pour tout site web. Les signalements sont anonymes : n'y écris pas de données personnelles.</p>
     <h4>Alcool</h4>
     <p>Site réservé aux personnes majeures. L'abus d'alcool est dangereux pour la santé, à consommer avec modération. La vente d'alcool aux mineurs est interdite. Pendant les happy hours, les bars doivent aussi proposer des boissons sans alcool à prix réduit. Besoin d'aide : Alcool Info Service, 0 980 980 930 (appel anonyme et non surtaxé).</p>
     <div class="actions"><span></span><div><button type="button" class="btn plein" id="ml-ferme">Fermer</button></div></div>
@@ -795,26 +872,24 @@ const CATS = [
   { k: 'tout', e: '✨', l: 'Tout' }, { k: 'fav', e: '❤️', l: 'Favoris' }, { k: 'hh', e: '🍻', l: 'Happy hours' }, { k: 'bar', e: '🍸', l: 'Bars' },
   { k: 'boite', e: '🪩', l: 'Boîtes & soirées' }, { k: 'concert', e: '🎸', l: 'Concerts' }, { k: 'festival', e: '🎪', l: 'Festivals' }, { k: 'banda', e: '🎺', l: 'Bandas & férias' },
   { k: 'fete', e: '🎉', l: 'Fêtes & animations' }, { k: 'spectacle', e: '🎭', l: 'Spectacles' }, { k: 'expo', e: '🖼️', l: 'Expos' }, { k: 'marche', e: '🧺', l: 'Marchés' },
-  { k: 'sortie', e: '🗺️', l: 'Autres sorties' }
+  { k: 'sortie', e: '🗺️', l: 'Autres sorties' }, { k: 'kit', e: '🧭', l: 'Kit de soirée' }
 ];
-const EMO = { hh: '🍻', bar: '🍸', boite: '🪩', concert: '🎸', festival: '🎪', banda: '🎺', soiree: '🪩', salle: '🎤', fete: '🎉', spectacle: '🎭', expo: '🖼️', marche: '🧺', sortie: '🗺️' };
+const EMO = { hh: '🍻', bar: '🍸', boite: '🪩', concert: '🎸', festival: '🎪', banda: '🎺', soiree: '🪩', salle: '🎤', fete: '🎉', spectacle: '🎭', expo: '🖼️', marche: '🧺', sortie: '🗺️', kit: '🧭' };
 // ----- événements des offices de tourisme (DATAtourisme, Licence Ouverte 2.0), préparés chaque nuit par le site -----
 const evCases = {};
-function casesAutour(){
+function casesAutour(r = rayon){
   if(!pos) return [];
-  const dl = rayon / 111, dg = rayon / (111 * Math.cos(pos.lat * Math.PI / 180)), K = [];
+  const dl = r / 111, dg = r / (111 * Math.cos(pos.lat * Math.PI / 180)), K = [];
   for(let a = Math.floor(pos.lat - dl); a <= Math.floor(pos.lat + dl); a++)
     for(let b = Math.floor(pos.lon - dg); b <= Math.floor(pos.lon + dg); b++) K.push(a + '_' + b);
   return K;
 }
-async function chargerEvDT(){
-  const K = casesAutour().filter(k => !(k in evCases));
-  if(!K.length) return;
-  await Promise.all(K.map(async k => {
-    evCases[k] = [];
-    try{ const r = await fetch('data/ev/' + k + '.json'); if(r.ok) evCases[k] = await r.json(); }catch(e){}
-  }));
-  rendreAutour();
+const evProm = {};
+async function chargerEvDT(r){
+  const K = casesAutour(r), nouveaux = K.filter(k => !(k in evProm));
+  nouveaux.forEach(k => { evProm[k] = fetch('data/ev/' + k + '.json').then(x => x.ok ? x.json() : []).catch(() => []).then(L => { evCases[k] = L; }); });
+  await Promise.all(K.map(k => evProm[k]));
+  if(nouveaux.length) rendreAutour();
 }
 function evDT(x){
   // la prochaine date qui correspond au filtre « Quand ? »
@@ -892,9 +967,10 @@ function elementsAutour(){
 function carteAutour(it){
   const c = el('article', 'bar');
   const tete = el('div', 'bar-top');
-  const lab = { hh: it.x ? 'Bar · happy hour' : 'Happy hour', bar: 'Bar', boite: 'Boîte de nuit', concert: it.salle ? 'Salle de concert' : 'Concert', festival: 'Festival', banda: it.f ? 'Festival de bandas' : 'Banda · féria · fanfare',
+  c.dataset.c = it.cat; c.append(Object.assign(el('span', 'deco', it.k ? KIT[it.k.t].e : EMO[it.salle ? 'salle' : it.cat] || '✨'), { ariaHidden: 'true' }));
+  const lab = { kit: it.k ? KIT[it.k.t].l : 'Pratique', hh: it.x ? 'Bar · happy hour' : 'Happy hour', bar: 'Bar', boite: 'Boîte de nuit', concert: it.salle ? 'Salle de concert' : 'Concert', festival: 'Festival', banda: it.f ? 'Festival de bandas' : 'Banda · féria · fanfare',
     fete: 'Fête · animation', spectacle: 'Spectacle', expo: 'Exposition', marche: 'Marché', sortie: 'Sortie' }[it.cat];
-  const ct = el('div', 'cat'); ct.append(el('i', '', it.cat === 'boite' && it.ev ? EMO.soiree : EMO[it.salle ? 'salle' : it.cat]), it.ev?.type === 'soiree' ? 'Soirée' : lab);
+  const ct = el('div', 'cat'); ct.append(el('i', '', it.k ? KIT[it.k.t].e : it.cat === 'boite' && it.ev ? EMO.soiree : EMO[it.salle ? 'salle' : it.cat]), it.ev?.type === 'soiree' ? 'Soirée' : lab);
   tete.append(ct, it.d == null ? '' : badge(it.d)); c.append(tete, el('h2', '', it.nom || 'Sans nom'));
   const info = el('div', 'info'), ligne = (e, t, cls) => { if(!t) return; const r = el('div'); r.append(el('span', '', e), el('span', cls || '', t)); info.append(r); };
   let lien = '';
@@ -921,6 +997,13 @@ function carteAutour(it){
     if(e.desc) ligne('ℹ️', e.desc, 'doux');
     if(e.autres > 1) ligne('🔁', 'Plusieurs dates dans les semaines à venir', 'doux');
     lien = lienSur(e.lien);
+  } else if(it.k){
+    const k = it.k;
+    const o = k.h ? ouvertOSM(k.h) : null; if(o) c.append(el('span', 'etat ' + (o.open ? 'ouvert' : 'ferme'), o.txt));
+    if(k.h) ligne('🕔', ohFr(k.h), 'mono');
+    if(k.t === 'toilets') ligne('💶', k.fee === 'yes' ? 'Payantes' : k.fee === 'no' ? 'Gratuites' : '');
+    if(k.wc === 'yes') ligne('♿', 'Accessible en fauteuil');
+    if(k.op) ligne('🏦', k.op);
   } else if(it.f){
     const f = it.f;
     ligne('📅', f.p ? f.p.replace(/^./, s => s.toUpperCase()) : 'Période non indiquée', 'quand');
@@ -929,18 +1012,20 @@ function carteAutour(it){
     lien = lienSur(f.w);
   }
   c.append(info);
-  const pied = el('div', 'pied'), src = el('span', '', it.ev?.src ? 'Source : ' + it.ev.src : it.f ? 'Dates exactes sur le site' : it.x ? 'OpenStreetMap' : it.ev ? 'Ajouté par un visiteur' : (it.b.aVerifier ? 'À vérifier' : ''));
+  const pied = el('div', 'pied'), src = el('span', '', it.ev?.src ? 'Source : ' + it.ev.src : it.f ? 'Dates exactes sur le site' : it.x || it.k ? 'OpenStreetMap' : it.ev ? 'Ajouté par un visiteur' : (it.b.aVerifier ? 'À vérifier' : ''));
   const act = el('div', 'act');
   if(lien){ const a = el('a', '', it.ev || it.f ? 'Infos & billets' : 'Site'); a.href = lien; a.target = '_blank'; a.rel = 'noopener'; act.append(a); }
   const y = el('a', '', '🧭 Y aller'); y.href = aller(it.la, it.lo); y.target = '_blank'; y.rel = 'noopener'; act.append(y);
+  if(it.k){ pied.append(src, act); c.append(pied); return c; }
   act.append(boutonFav(it), boutonPartage(it)); if(it.ev && it.ev.date) act.append(boutonAgenda(it.ev));
+  if(it.ev || it.f) act.append(boutonAffiche(it));
   if(it.b || it.ev) act.append(boutonSig(it.nom + (it.ev ? ' · ' + (it.ev.ville || '') + ' · ' + (it.ev.date || '') : ' · ' + it.b.ville)));
   pied.append(src, act); c.append(pied);
   return c;
 }
 
 function rendreOnglets(L){
-  const n = k => k === 'tout' ? L.length : k === 'fav' ? L.filter(estFav).length : L.filter(x => x.cat === k).length;
+  const n = k => k === 'tout' ? L.length : k === 'fav' ? L.filter(estFav).length : k === 'kit' ? (kitData ? kitItems().length : '…') : L.filter(x => x.cat === k).length;
   $('onglets').replaceChildren(...CATS.map(c => {
     const b = el('button', 'onglet'); b.dataset.o = c.k; b.setAttribute('aria-pressed', onglet === c.k ? 'true' : 'false');
     b.append(el('span', 'o-e', c.e), el('span', 'o-l', c.l)); if(pos || c.k === 'fav') b.append(el('em', '', String(pos ? n(c.k) : favoris().length)));
@@ -950,7 +1035,9 @@ function rendreOnglets(L){
 }
 
 function rendreAutour(){
-  const L = elementsAutour(), vue = onglet === 'tout' ? L : onglet === 'fav' ? L.filter(estFav) : L.filter(x => x.cat === onglet);
+  const L = elementsAutour(); let vue = onglet === 'tout' ? L : onglet === 'fav' ? L.filter(estFav) : onglet === 'kit' ? kitItems() : L.filter(x => x.cat === onglet);
+  if(onglet === 'kit' && pos && !kitData) chargerKit();
+  if(vueJour) vue = vue.filter(x => x.ev && x.ev.date).sort((a, b) => a.ev.date.localeCompare(b.ev.date) || a.d - b.d);
   rendreOnglets(L);
   if(onglet === 'fav' && !pos){
     const F = favoris();
@@ -971,7 +1058,14 @@ function rendreAutour(){
     'Rien trouvé (' + lab + ') à moins de ' + rayon + ' km. Élargis la distance ou change de date.') : 'Recherche autour de toi…') +
     (autourData && rayon > autourData.rayonLieux ? ' Bars et boîtes affichés jusqu’à ' + autourData.rayonLieux + ' km.' : '') +
     (autourData && rayon < 10 && ['tout','festival','banda'].includes(onglet) ? ' Festivals : jusqu’à 10 km (situés au centre de leur commune).' : '') + (err ? ' ' + err : '');
-  $('a-liste').replaceChildren(...vue.slice(0, 120).map(carteAutour));
+  if(vueJour){
+    const out = []; let jour = '';
+    vue.slice(0, 150).forEach(it => { if(it.ev.date !== jour){ jour = it.ev.date; out.push(el('h3', 'jour-t', jourTitre(jour))); } out.push(carteAutour(it)); });
+    if(!vue.length) $('a-resume').textContent = 'Aucun événement daté ici' + (quand.k === 'tout' ? '' : ' ' + quandTxt()) + '. Élargis la distance ou change de date.';
+    else $('a-resume').textContent = vue.length + ' événement' + (vue.length > 1 ? 's' : '') + ' à moins de ' + rayon + ' km, jour par jour.';
+    $('a-liste').replaceChildren(...out);
+  } else $('a-liste').replaceChildren(...vue.slice(0, 120).map(carteAutour));
+  if(onglet === 'kit' && pos) $('a-resume').textContent = kitData ? (vue.length ? vue.length + ' adresse' + (vue.length > 1 ? 's' : '') + ' pratique' + (vue.length > 1 ? 's' : '') + ' à moins de ' + kitRayon() + ' km : toilettes, distributeurs, taxis, pharmacies, points d’eau.' : 'Rien de recensé à moins de ' + kitRayon() + ' km.') + (kitData.err ? ' ' + kitData.err : '') : 'Recherche des toilettes, distributeurs, taxis, pharmacies et points d’eau…';
   dessinerCarte(vue);
 }
 function carteEvSansPos(e){
@@ -1002,7 +1096,7 @@ async function dessinerCarte(vue){
   L.marker([pos.lat, pos.lon], { icon: L.divIcon({ className: 'moi', html: '' }), title: 'Toi', zIndexOffset: 1000 }).addTo(coucheL);
   L.circle([pos.lat, pos.lon], { radius: rayon * 1000, color: '#c2185b', weight: 1, fillOpacity: .05 }).addTo(coucheL);
   vue.slice(0, 250).forEach(it => {
-    const ic = el('span', '', it.cat === 'boite' && it.ev ? EMO.soiree : EMO[it.salle ? 'salle' : it.cat]);
+    const ic = el('span', '', it.k ? KIT[it.k.t].e : it.cat === 'boite' && it.ev ? EMO.soiree : EMO[it.salle ? 'salle' : it.cat]);
     const m = L.marker([it.la, it.lo], { icon: L.divIcon({ className: 'pin c-' + it.cat, html: ic.outerHTML }), title: it.nom });
     const p = el('div'); p.append(el('b', '', it.nom), distTxt(it.d).m + ' · ' + distTxt(it.d).min);
     const y = el('a', '', ' — Y aller'); y.href = aller(it.la, it.lo); y.target = '_blank'; y.rel = 'noopener'; p.append(y);
@@ -1016,11 +1110,12 @@ async function dessinerCarte(vue){
 async function allerA(p, label){
   pos = { lat: p.lat, lon: p.lon }; autourData = null;
   const ou = $('ou'); ou.textContent = ''; ou.append('📍 ', el('b', '', label), ' · rayon ' + rayon + ' km');
-  rendreAutour(); rendre(); chargerEvDT();
+  kitData = null; rendreAutour(); rendre(); chargerEvDT(); majRebours();
   try{ autourData = await gs('autour', pos.lat, pos.lon, rayon); }
   catch(e){ autourData = { lieux: [], festivals: [], concerts: [], erreurs: ['Recherche impossible pour le moment, réessaie.'], rayonLieux: rayon }; }
   $('cred-tm').hidden = !autourData.ticketmaster; meteo();
   rendreAutour();
+  if(surpriseApres){ surpriseApres = false; surprise(); }
 }
 let lieuNom = '';
 $('geo').onclick = () => {
@@ -1289,6 +1384,166 @@ $('ml-export').onclick = async () => {
 
 let toastT = 0;
 function toast(t){ const x = $('toast'); x.textContent = t; x.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { x.hidden = true; }, 5000); }
+
+
+// ================= v3.2 =================
+// ----- kit de soirée (OpenStreetMap via Overpass, à la demande) -----
+const KIT = { toilets: { e: '🚻', l: 'Toilettes publiques' }, atm: { e: '💶', l: 'Distributeur de billets' }, taxi: { e: '🚕', l: 'Station de taxis' },
+              pharmacy: { e: '💊', l: 'Pharmacie' }, drinking_water: { e: '🚰', l: 'Point d’eau potable' } };
+var kitData = null, kitEnCours = false;
+function kitRayon(){ return Math.min(rayon, 3); }
+async function chargerKit(){
+  if(kitEnCours || !pos) return; kitEnCours = true;
+  const R = kitRayon() * 1000, p = pos;
+  const q = '[out:json][timeout:25];nwr(around:' + R + ',' + p.lat + ',' + p.lon + ')["amenity"~"^(toilets|atm|taxi|pharmacy|drinking_water)$"];out center tags 400;';
+  const M = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+  let j = null;
+  for(const u of M){
+    try{ const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
+      const r = await fetch(u, { method: 'POST', body: new URLSearchParams({ data: q }), signal: ctl.signal }); clearTimeout(to);
+      if(r.ok){ j = await r.json(); break; } }catch(e){}
+  }
+  kitEnCours = false;
+  if(p !== pos) return;
+  kitData = (j?.elements || []).map(e => { const t = e.tags || {}, la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon;
+    return la == null || !KIT[t.amenity] ? null : { t: t.amenity, n: t.name || '', h: t.opening_hours || '', fee: t.fee || '', wc: t.wheelchair || '', op: t.amenity === 'atm' ? (t.operator || t.brand || '') : '', la, lo }; }).filter(Boolean);
+  if(!j) kitData.err = 'Service OpenStreetMap momentanément indisponible, réessaie dans une minute.';
+  rendreAutour();
+}
+function kitItems(){
+  if(!kitData || !pos) return [];
+  return kitData.map(k => ({ cat: 'kit', d: km(pos.lat, pos.lon, k.la, k.lo), la: k.la, lo: k.lo, nom: k.n || KIT[k.t].l, k }))
+    .filter(x => x.d <= kitRayon()).sort((a, b) => a.d - b.d);
+}
+// ----- vue jour par jour -----
+var vueJour = false;
+function jourTitre(iso){
+  const t = isoJ(new Date()), dem = isoJ(plusJ(new Date(), 1));
+  const s = iso === t ? "Aujourd'hui" : iso === dem ? 'Demain' : dateFr(iso);
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function majVueJour(){ $('vue-jour').setAttribute('aria-pressed', vueJour ? 'true' : 'false'); $('vue-jour').textContent = vueJour ? '📍 Par distance' : '📅 Par jour'; }
+$('vue-jour').onclick = () => { vueJour = !vueJour; majVueJour(); rendreAutour(); };
+// ----- aller à la section « On sort où » -----
+function versAutour(){ $('autour').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); if(!pos) $('geo').click(); }
+function choisirQuand(k){ const b = document.querySelector('.quand button[data-q="' + k + '"]'); if(b) b.click(); }
+// ----- accueil selon l'heure -----
+function moment(){
+  const n = new Date(), h = n.getHours(), j = jourIso(n);
+  if(j === 7 && h >= 7 && h < 14) return { t: '☀️ Dimanche matin : marchés et brocantes près de chez toi', b: 'Voir les marchés', o: 'marche' };
+  if(h >= 6 && h < 12) return { t: '☕ Bonne journée ! Expos, marchés et sorties du jour', b: 'Que faire aujourd’hui ?', o: 'tout' };
+  if(h >= 12 && h < 18) return { t: '🍻 Ce soir près de toi : happy hours, concerts et fêtes', b: 'Préparer ma soirée', o: 'tout' };
+  if(h >= 18 && h < 22) return { t: '🎺 C’est l’heure ! Happy hours et concerts en ce moment', b: 'C’est parti', o: 'hh' };
+  return { t: '🪩 La nuit continue : boîtes et bars encore ouverts', b: 'Voir les boîtes', o: 'boite' };
+}
+function majMoment(){
+  const m = moment(); $('moment-t').textContent = m.t; $('moment-go').textContent = m.b + ' →';
+  $('moment-go').onclick = () => { choisirQuand('auj'); onglet = m.o; vueJour = false; majVueJour(); rendreAutour(); versAutour(); };
+  const h = new Date().getHours(), nuit = h >= 20 || h < 6;
+  document.documentElement.classList.toggle('nuit', nuit);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', nuit ? '#2e0b45' : '#d7141a');
+}
+majMoment(); setInterval(majMoment, 60000);
+// ----- Surprends-moi -----
+var surpriseApres = false, dernierTirage = "";
+async function surprise(){
+  if(!pos){ surpriseApres = true; toast('Dis-nous où tu es, et on tire au sort ta sortie ! 🎲'); versAutour(); return; }
+  if(quand.k !== 'auj') choisirQuand('auj');
+  await chargerEvDT();
+  const h = new Date().getHours();
+  let L = elementsAutour().filter(x => x.ev || x.f || (x.b && x.e && x.e.k !== 'non') || (x.cat === 'boite' && (h >= 21 || h < 5)) || (x.cat === 'bar' && h >= 17));
+  if(L.length > 1) L = L.filter(x => x.nom !== dernierTirage);
+  if(!L.length){ toast('Rien de prévu dans ce rayon aujourd’hui : élargis la distance !'); versAutour(); return; }
+  const it = L[Math.floor(Math.random() * L.length)]; dernierTirage = it.nom;
+  $('sur-carte').replaceChildren(carteAutour(it)); $('voile-surprise').hidden = false; $('sur-encore').hidden = false; $('sur-encore').focus();
+}
+$('surprise').onclick = surprise;
+$('sur-encore').onclick = surprise;
+$('sur-ferme').onclick = () => { $('voile-surprise').hidden = true; };
+document.addEventListener('keydown', e => { if(e.key === 'Escape') $('voile-surprise').hidden = true; });
+// ----- compte à rebours : la prochaine grande fête à moins de 40 km -----
+const GRANDE = /\b(f[eê]tes? (de la musique|de la saint|de la st|du village|du quartier|du port|de la mer|des vendanges|de la bi[eè]re|du vin|foraine|votive|locale|patronale|m[ée]di[ée]vale|des lumi[eè]res|de (l'|la |le )?[A-ZÉ][\w-]+)|f[ée]rias?|carnaval|festival|feux d'artifice|bals? (populaire|du|des|musette)|corso|cavalcade|frairie|bodega|bandas?|pe[ñn]as?|fest[- ]noz|r[ée]veillon (dansant|de la saint-sylvestre)|nouvel an)\b/i;
+const PAS_FETE = /annul|menu|emporter|repas|d[ée]jeuner|d[îi]ner|atelier|stage|cours|visite|vente|boutique|r[ée]servation|escape|exposition|conf[ée]rence|messe|loto|concours de belote/i;
+async function majRebours(){
+  const b = $('rebours'); b.hidden = true; if(!pos) return;
+  const p = pos; await chargerEvDT(40); if(p !== pos) return;
+  const t = isoJ(new Date()); let best = null;
+  casesAutour(40).forEach(k => (evCases[k] || []).forEach(x => {
+    if(PAS_FETE.test(x.t) || !(x.ty === 'banda' || x.ty === 'festival' || ((x.ty === 'fete' || x.ty === 'concert' || x.ty === 'sortie') && GRANDE.test(x.t)))) return;
+    const d = km(p.lat, p.lon, x.la, x.lo); if(d > 40) return;
+    const o = (x.o || []).find(o => o[0] >= t); if(!o) return;
+    if(!best || o[0] < best.o[0] || (o[0] === best.o[0] && d < best.d)) best = { x, o, d };
+  }));
+  if(!best) return;
+  const [y, m, dd] = best.o[0].split('-').map(Number), n = Math.round((new Date(y, m - 1, dd) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5);
+  b.replaceChildren(el('span', '', n <= 0 ? '🎉 C’est aujourd’hui, près de toi !' : n === 1 ? '🎉 C’est demain, près de toi !' : '🎉 Prochaine grande fête près de toi : dans ' + n + ' jours'),
+    el('b', '', best.x.t), el('span', '', '📍 ' + best.x.v + ' · ' + distTxt(best.d).m));
+  b.hidden = false;
+  b.onclick = () => { const e = evDT(Object.assign({}, best.x, { o: [best.o] })); $('sur-carte').replaceChildren(carteAutour({ cat: e.type, d: best.d, la: e.lat, lo: e.lon, nom: e.titre, ev: e }));
+    $('voile-surprise').hidden = false; $('sur-encore').hidden = true; $('sur-ferme').focus(); };
+}
+// ----- les grandes dates de la fête (calculées, rien à mettre à jour) -----
+function paques(Y){ const a = Y % 19, b = Math.floor(Y / 100), c = Y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+  h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+  mo = Math.floor((h + l - 7 * m + 114) / 31), j = ((h + l - 7 * m + 114) % 31) + 1; return new Date(Y, mo - 1, j); }
+function grandesDates(Y){
+  const sam3sept = (() => { const d = new Date(Y, 8, 1); const s = (6 - d.getDay() + 7) % 7; return new Date(Y, 8, 1 + s + 14); })();
+  return [
+    ['🎭 Mardi gras', plusJ(paques(Y), -47)], ['🎶 Fête de la musique', new Date(Y, 5, 21)], ['🔥 Feux de la Saint-Jean', new Date(Y, 5, 23)],
+    ['💃 Bals du 13 juillet', new Date(Y, 6, 13)], ['🎆 Feux du 14 juillet', new Date(Y, 6, 14)], ['🎉 Fêtes du 15 août', new Date(Y, 7, 15)],
+    ['🏛️ Journées du patrimoine', sam3sept], ['🎃 Halloween', new Date(Y, 9, 31)], ['🎆 Réveillon du Nouvel An', new Date(Y, 11, 31)]
+  ];
+}
+function majDatesNat(){
+  const auj = new Date(); auj.setHours(0, 0, 0, 0); const Y = auj.getFullYear();
+  const L = grandesDates(Y).concat(grandesDates(Y + 1)).filter(([, d]) => d >= auj).sort((a, b) => a[1] - b[1]).slice(0, 4);
+  $('dates-nat').replaceChildren(...L.map(([n, d]) => { const j = Math.round((d - auj) / 864e5); const s = el('span', '', n); s.append(el('small', '', j === 0 ? "aujourd'hui !" : j === 1 ? 'demain' : 'dans ' + j + ' j')); return s; }));
+}
+majDatesNat();
+// ----- affiche à partager (dessinée dans le téléphone, rien n'est envoyé) -----
+function boutonAffiche(it){ const b = el('button', 'ico', '🖼️'); b.title = 'Créer une affiche à partager'; b.setAttribute('aria-label', 'Créer une affiche pour ' + it.nom); b.onclick = () => affiche(it); return b; }
+function lignesTexte(ctx, txt, max){ const mots = String(txt).split(/\s+/), L = []; let l = ''; mots.forEach(m => { const t = l ? l + ' ' + m : m; if(ctx.measureText(t).width > max && l){ L.push(l); l = m; } else l = t; }); if(l) L.push(l); return L; }
+async function affiche(it){
+  try{ await Promise.all(['400 90px Shrikhand', '700 40px "DM Sans"'].map(f => document.fonts.load(f))); }catch(e){}
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const g = x.createRadialGradient(W * .8, 0, 50, W * .6, H * .3, H); g.addColorStop(0, '#ff3b30'); g.addColorStop(.55, '#d7141a'); g.addColorStop(1, '#8f0a12'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,255,255,.12)'; for(let a = 20; a < W; a += 44) for(let b = 20; b < H; b += 44){ x.beginPath(); x.arc(a, b, 5, 0, 7); x.fill(); }
+  const F = ['#fff', '#f2b705', '#0b7a3b', '#fff', '#f2b705', '#0b7a3b', '#fff', '#f2b705', '#0b7a3b', '#fff', '#f2b705', '#0b7a3b'];
+  x.strokeStyle = '#3b0505'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 70); x.quadraticCurveTo(W / 2, 150, W, 70); x.stroke();
+  F.forEach((col, i) => { const px = 30 + i * 88, py = 70 + Math.sin((px / W) * Math.PI) * 40; x.fillStyle = col; x.beginPath(); x.moveTo(px, py); x.lineTo(px + 64, py + 4); x.lineTo(px + 30, py + 80); x.closePath(); x.fill(); });
+  x.font = '120px serif'; x.textAlign = 'center'; x.fillText(it.k ? '' : (EMO[it.cat] || '🎉'), W / 2, 330);
+  x.fillStyle = '#fff'; x.font = '400 92px Shrikhand, Georgia, serif'; x.shadowColor = '#b88700'; x.shadowOffsetY = 6;
+  let y = 470; lignesTexte(x, it.nom, W - 140).slice(0, 4).forEach(l => { x.fillText(l, W / 2, y); y += 104; }); x.shadowOffsetY = 0;
+  const quandT = it.ev ? quandEv(it.ev) : it.f ? (it.f.p || '') : '';
+  const lieuT = it.ev ? [it.ev.lieu, it.ev.ville].filter(Boolean).join(' · ') : it.f ? it.f.v : '';
+  x.fillStyle = '#f2b705'; x.beginPath(); x.roundRect(90, y + 10, W - 180, 230, 36); x.fill();
+  x.fillStyle = '#3b0505'; x.font = '700 50px "DM Sans", sans-serif'; let y2 = y + 90;
+  lignesTexte(x, '📅 ' + quandT, W - 260).slice(0, 2).forEach(l => { x.fillText(l, W / 2, y2); y2 += 60; });
+  x.font = '500 42px "DM Sans", sans-serif'; lignesTexte(x, '📍 ' + lieuT, W - 260).slice(0, 1).forEach(l => x.fillText(l, W / 2, y2 + 10));
+  x.fillStyle = '#fff'; x.font = '400 64px Shrikhand, Georgia, serif'; x.fillText("La Piv' Hour", W / 2, H - 150);
+  x.font = '500 34px "DM Sans", sans-serif'; x.fillText('la-piv-hour.github.io · À consommer avec modération', W / 2, H - 90);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const nomF = 'affiche-' + norm(it.nom).replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.png', f = new File([blob], nomF, { type: 'image/png' });
+  if(navigator.canShare && navigator.canShare({ files: [f] })){ try{ await navigator.share({ files: [f], title: it.nom, text: it.nom + ' — via La Piv’ Hour' }); return; }catch(e){ if(e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomF; document.body.append(a); a.click(); a.remove(); toast('Affiche enregistrée dans tes téléchargements 🖼️');
+}
+// ----- barre de navigation + texte agrandi -----
+function navActif(n){ document.querySelectorAll('.nav-bas button[data-n]:not([data-n="aa"])').forEach(b => b.setAttribute('aria-current', b.dataset.n === n ? 'true' : 'false')); }
+document.querySelectorAll('.nav-bas button').forEach(b => b.onclick = () => {
+  const n = b.dataset.n;
+  if(n === 'aa'){ const on = !document.documentElement.classList.contains('gros'); document.documentElement.classList.toggle('gros', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    try{ localStorage.setItem('piv-gros-v1', on ? '1' : '0'); }catch(e){} return; }
+  navActif(n);
+  if(!$('tous-bars').hidden && n !== 'bars') fermerBars();
+  if(n === 'accueil'){ scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if(n === 'bars'){ ouvrirBars(); return; }
+  if(n === 'soir'){ choisirQuand('auj'); onglet = 'tout'; vueJour = false; }
+  if(n === 'agenda'){ if(quand.k === 'tout' || quand.k === 'auj') choisirQuand('7'); onglet = 'tout'; vueJour = true; }
+  if(n === 'fav'){ onglet = 'fav'; vueJour = false; }
+  majVueJour(); rendreAutour(); versAutour();
+});
+try{ if(localStorage.getItem('piv-gros-v1') === '1'){ document.documentElement.classList.add('gros'); $('nav-aa').setAttribute('aria-pressed', 'true'); } }catch(e){}
+navActif('accueil');
 
 // ---------- OpenStreetMap, âge, installation (appli) ----------
 function ouvrirOsm(){ $('voile-osm').hidden = false; $('osm-ferme').focus(); }
