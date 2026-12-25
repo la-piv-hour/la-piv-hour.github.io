@@ -444,7 +444,7 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
   <div class="kit-filtres" id="kit-filtres" hidden></div>
   <div class="vue-bar"><p class="resume" id="a-resume"></p><button class="vue-jour" id="vue-jour" aria-pressed="false" hidden>🗓️ Par jour</button></div>
   <div id="a-liste" class="grille"></div>
-  <p class="credits">Bars, boîtes et happy hours : © contributeurs OpenStreetMap (ODbL). Fêtes, concerts, spectacles, expos et marchés : DATAtourisme, offices de tourisme (Licence Ouverte 2.0), mis à jour chaque nuit. Festivals : ministère de la Culture (data.gouv.fr, Licence Ouverte). Adresses : Base Adresse Nationale / IGN (Licence Ouverte). <span id="cred-tm" hidden>Concerts avec billets : Ticketmaster. </span>Vérifie toujours auprès de l'organisateur avant de te déplacer.</p>
+  <p class="credits">Bars, boîtes et happy hours : © contributeurs OpenStreetMap (ODbL). Fêtes, concerts, spectacles, expos et marchés : DATAtourisme, offices de tourisme (Licence Ouverte 2.0), et agendas officiels de Nantes Métropole, de la Ville de Paris (ODbL), d’Orléans Métropole et de l’Office de Tourisme Nice Côte d’Azur, mis à jour chaque nuit. Festivals : ministère de la Culture (data.gouv.fr, Licence Ouverte). Adresses : Base Adresse Nationale / IGN (Licence Ouverte). <span id="cred-tm" hidden>Concerts avec billets : Ticketmaster. </span>Vérifie toujours auprès de l'organisateur avant de te déplacer.</p>
 </section>
 
 <section class="wrap bloc" aria-labelledby="t-villes">
@@ -598,6 +598,8 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
     <ul>
       <li>Bars, pubs, boîtes, salles et happy hours : © contributeurs OpenStreetMap, licence ODbL (openstreetmap.org/copyright). Mise à jour automatique chaque mois. Pour ajouter ou corriger un lieu, il suffit de le faire sur OpenStreetMap.</li>
       <li>Fêtes, concerts, spectacles, expositions, marchés et sorties : DATAtourisme, base nationale des offices de tourisme (ADN Tourisme), data.gouv.fr, Licence Ouverte 2.0. Mise à jour automatique chaque nuit ; seuls le nom, les dates, le lieu, une courte description et le site de l'organisateur sont repris (ni image, ni téléphone, ni e-mail).</li>
+      <li>Agendas officiels : Nantes Métropole (Licence Ouverte), Ville de Paris « Que faire à Paris » (ODbL), Orléans Métropole (Licence Ouverte), Office du Tourisme Métropolitain Nice Côte d’Azur (Licence Ouverte), mis à jour chaque nuit.</li>
+      <li>Pharmacies : fichier FINESS, ministère de la Santé (Licence Ouverte). Défibrillateurs : Géo’DAE, base nationale (Licence Ouverte). Toilettes de Paris : Ville de Paris (ODbL). Les pharmacies de garde ne sont pas publiées : service officiel 3237.</li>
       <li>Festivals : « Liste des festivals en France », ministère de la Culture, data.gouv.fr, Licence Ouverte 2.0. Positions au centre de la commune ; dates exactes sur le site de chaque festival.</li>
       <li>Adresses et recherche de lieu : Base Adresse Nationale / Géoplateforme IGN, Licence Ouverte 2.0.</li>
       <li>Kit de soirée (toilettes, distributeurs, taxis, pharmacies, points d'eau, urgences, police, défibrillateurs, parkings, vélos, gares) : © contributeurs OpenStreetMap (ODbL), interrogé à la demande.</li>
@@ -1052,6 +1054,7 @@ function carteAutour(it){
     lien = lienSur(e.lien);
   } else if(it.k){
     const k = it.k;
+    if(k.a) ligne('📍', k.a);
     const o = k.h ? ouvertOSM(k.h) : null; if(o) c.append(el('span', 'etat ' + (o.open ? 'ouvert' : 'ferme'), o.txt));
     if(k.h) ligne('🕔', ohFr(k.h), 'mono');
     if(k.t === 'toilets') ligne('💶', k.fee === 'yes' ? 'Payantes' : k.fee === 'no' ? 'Gratuites' : '');
@@ -1068,7 +1071,8 @@ function carteAutour(it){
     lien = '';   // sites du fichier 2025 souvent périmés ou rachetés : on propose une recherche à jour
   }
   c.append(info);
-  const pied = el('div', 'pied'), src = el('span', '', it.ev?.src ? 'Source : ' + it.ev.src : it.f ? 'Dates à vérifier sur le site du festival' : it.x || it.k ? 'OpenStreetMap' : it.ev ? 'Ajouté par un visiteur' : (it.b.aVerifier ? 'À vérifier' : ''));
+  const SRC_K = { finess: 'FINESS (ministère de la Santé)', geodae: 'Géo’DAE (base nationale)', paris: 'Ville de Paris' };
+  const pied = el('div', 'pied'), src = el('span', '', it.ev?.src ? 'Source : ' + it.ev.src : it.f ? 'Dates à vérifier sur le site du festival' : it.k ? (SRC_K[it.k.s] || 'OpenStreetMap') : it.x ? 'OpenStreetMap' : it.ev ? 'Ajouté par un visiteur' : (it.b.aVerifier ? 'À vérifier' : ''));
   const act = el('div', 'act');
   if(lien){ const a = el('a', '', it.ev || it.f ? 'Infos & billets' : 'Site'); a.href = lien; a.target = '_blank'; a.rel = 'noopener'; act.append(a); }
   if(it.f){ const a = el('a', '', '🔎 Chercher ce festival'); a.href = 'https://www.google.com/search?q=' + encodeURIComponent(it.f.n + ' ' + (it.f.v || '') + ' ' + new Date().getFullYear()); a.target = '_blank'; a.rel = 'noopener'; act.append(a); }
