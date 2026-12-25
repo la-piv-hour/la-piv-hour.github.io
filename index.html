@@ -303,7 +303,6 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;
 body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .nav-bas{position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(6,1fr);background:var(--surface);border-top:3px solid var(--rouge);box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
-.nav-bas::before{content:"";position:absolute;left:0;right:0;top:-11px;height:8px;background:repeating-linear-gradient(90deg,var(--rouge) 0 14px,#fff 14px 28px,var(--or) 28px 42px,var(--vert-b) 42px 56px);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);opacity:.9;pointer-events:none}
 .nav-bas button{border:0;background:transparent;color:var(--fg);display:grid;justify-items:center;gap:1px;padding:5px 2px;border-radius:12px;font:700 11.5px var(--f-txt)}
 .nav-bas button i{font-style:normal;font-size:22px;line-height:1.1}
 .nav-bas button i.aa{font:400 19px var(--f-titre);color:var(--rouge)}
@@ -397,21 +396,21 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
   <div class="radar">
     <div class="radar-l">
       <button class="btn-geo" id="geo">📍 Me localiser</button>
-      <form class="f-lieu" id="f-lieu"><input id="lieu" type="search" maxlength="120" placeholder="…ou tape une ville, une adresse" aria-label="Ville ou adresse"><button class="btn plein" id="lieu-ok">Chercher</button></form>
+      <form class="f-lieu" id="f-lieu"><input id="lieu" type="search" maxlength="120" placeholder="Ville ou adresse…" aria-label="Ville ou adresse"><button class="btn plein" id="lieu-ok">Chercher</button></form>
     </div>
     <div class="rayons" role="group" aria-label="Distance maximale"><span>Jusqu'à</span>
       <button data-km="1" aria-pressed="false">1 km</button><button data-km="3" aria-pressed="true">3 km</button><button data-km="10" aria-pressed="false">10 km</button><button data-km="30" aria-pressed="false">30 km</button>
     </div>
     <div class="rayons quand" role="group" aria-label="Quand ?"><span>Quand ?</span>
       <button data-q="tout" aria-pressed="true">Toutes dates</button><button data-q="auj" aria-pressed="false">Aujourd'hui</button><button data-q="we" aria-pressed="false">Ce week-end</button><button data-q="7" aria-pressed="false">7 jours</button><button data-q="30" aria-pressed="false">30 jours</button>
-      <label class="q-date"><span class="sr">Choisir une date</span>📅<input type="date" id="q-date" aria-label="Choisir une date"></label>
+      <label class="q-date"><span class="sr">Choisir une date</span>🗓️<input type="date" id="q-date" aria-label="Choisir une date"></label>
     </div>
     <p class="meteo" id="meteo" hidden></p>
     <p class="ou" id="ou" aria-live="polite">Dis-nous où tu es : on te montre les bars, boîtes, concerts, festivals et bandas autour, du plus proche au plus loin.</p>
   </div>
   <div class="onglets" id="onglets" role="group" aria-label="Que cherches-tu ?"></div>
   <div class="carte-wrap" id="carte-wrap" hidden><div id="carte" aria-label="Carte des lieux autour de toi"></div></div>
-  <div class="vue-bar"><p class="resume" id="a-resume"></p><button class="vue-jour" id="vue-jour" aria-pressed="false">📅 Par jour</button></div>
+  <div class="vue-bar"><p class="resume" id="a-resume"></p><button class="vue-jour" id="vue-jour" aria-pressed="false">🗓️ Par jour</button></div>
   <div id="a-liste" class="grille"></div>
   <p class="credits">Bars, boîtes et happy hours : © contributeurs OpenStreetMap (ODbL). Fêtes, concerts, spectacles, expos et marchés : DATAtourisme, offices de tourisme (Licence Ouverte 2.0), mis à jour chaque nuit. Festivals : ministère de la Culture (data.gouv.fr, Licence Ouverte). Adresses : Base Adresse Nationale / IGN (Licence Ouverte). Concerts avec billets<span id="cred-tm" hidden> : Ticketmaster</span>. Vérifie toujours auprès de l'organisateur avant de te déplacer.</p>
 </section>
@@ -521,7 +520,7 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
 <nav class="nav-bas" id="nav-bas" aria-label="Navigation">
   <button data-n="accueil"><i>🏠</i><span>Accueil</span></button>
   <button data-n="soir"><i>🌙</i><span>Ce soir</span></button>
-  <button data-n="agenda"><i>📅</i><span>Agenda</span></button>
+  <button data-n="agenda"><i>🗓️</i><span>Agenda</span></button>
   <button data-n="bars"><i>🍻</i><span>Bars</span></button>
   <button data-n="fav"><i>❤️</i><span>Favoris</span></button>
   <button data-n="aa" id="nav-aa" aria-pressed="false"><i class="aa">A+</i><span>Texte</span></button>
@@ -990,7 +989,7 @@ function carteAutour(it){
     lien = x.w;
   } else if(it.ev){
     const e = it.ev;
-    ligne('📅', quandEv(e), 'quand');
+    ligne('🗓️', quandEv(e), 'quand');
     if(e.groupes) ligne('🎤', 'Avec : ' + e.groupes);
     ligne('📍', [e.lieu, e.adresse, e.ville].filter(Boolean).join(', '));
     if(e.prix) ligne('🎟️', e.prix);
@@ -1006,7 +1005,7 @@ function carteAutour(it){
     if(k.op) ligne('🏦', k.op);
   } else if(it.f){
     const f = it.f;
-    ligne('📅', f.p ? f.p.replace(/^./, s => s.toUpperCase()) : 'Période non indiquée', 'quand');
+    ligne('🗓️', f.p ? f.p.replace(/^./, s => s.toUpperCase()) : 'Période non indiquée', 'quand');
     ligne('🎶', f.g);
     ligne('📍', f.v);
     lien = lienSur(f.w);
@@ -1264,7 +1263,7 @@ function boutonPartage(it){ const b = el('button', 'ico', '📤'); b.title = 'Pa
 
 // ---------- ajouter à l'agenda ----------
 function boutonAgenda(e){
-  const a = el('a', 'ico', '📅'); a.title = 'Ajouter à mon agenda'; a.setAttribute('aria-label', 'Ajouter ' + e.titre + ' à mon agenda'); a.target = '_blank'; a.rel = 'noopener';
+  const a = el('a', 'ico', '🗓️'); a.title = 'Ajouter à mon agenda'; a.setAttribute('aria-label', 'Ajouter ' + e.titre + ' à mon agenda'); a.target = '_blank'; a.rel = 'noopener';
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   if(ios && e.id && urlAppli) a.href = urlAppli + '?ics=' + encodeURIComponent(e.id);
   else {
@@ -1422,7 +1421,7 @@ function jourTitre(iso){
   const s = iso === t ? "Aujourd'hui" : iso === dem ? 'Demain' : dateFr(iso);
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
-function majVueJour(){ $('vue-jour').setAttribute('aria-pressed', vueJour ? 'true' : 'false'); $('vue-jour').textContent = vueJour ? '📍 Par distance' : '📅 Par jour'; }
+function majVueJour(){ $('vue-jour').setAttribute('aria-pressed', vueJour ? 'true' : 'false'); $('vue-jour').textContent = vueJour ? '📍 Par distance' : '🗓️ Par jour'; }
 $('vue-jour').onclick = () => { vueJour = !vueJour; majVueJour(); rendreAutour(); };
 // ----- aller à la section « On sort où » -----
 function versAutour(){ $('autour').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); if(!pos) $('geo').click(); }
@@ -1518,7 +1517,7 @@ async function affiche(it){
   const lieuT = it.ev ? [it.ev.lieu, it.ev.ville].filter(Boolean).join(' · ') : it.f ? it.f.v : '';
   x.fillStyle = '#f2b705'; x.beginPath(); x.roundRect(90, y + 10, W - 180, 230, 36); x.fill();
   x.fillStyle = '#3b0505'; x.font = '700 50px "DM Sans", sans-serif'; let y2 = y + 90;
-  lignesTexte(x, '📅 ' + quandT, W - 260).slice(0, 2).forEach(l => { x.fillText(l, W / 2, y2); y2 += 60; });
+  lignesTexte(x, '🗓️ ' + quandT, W - 260).slice(0, 2).forEach(l => { x.fillText(l, W / 2, y2); y2 += 60; });
   x.font = '500 42px "DM Sans", sans-serif'; lignesTexte(x, '📍 ' + lieuT, W - 260).slice(0, 1).forEach(l => x.fillText(l, W / 2, y2 + 10));
   x.fillStyle = '#fff'; x.font = '400 64px Shrikhand, Georgia, serif'; x.fillText("La Piv' Hour", W / 2, H - 150);
   x.font = '500 34px "DM Sans", sans-serif'; x.fillText('la-piv-hour.github.io · À consommer avec modération', W / 2, H - 90);
