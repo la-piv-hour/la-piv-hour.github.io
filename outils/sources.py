@@ -4,7 +4,7 @@
 - Défibrillateurs : Géo'DAE, base nationale (Licence Ouverte) — remplace les défibrillateurs OpenStreetMap.
 - Toilettes : sanisettes de la Ville de Paris (ODbL).
 - Événements : agendas officiels de Nantes Métropole (Licence Ouverte), Ville de Paris « Que faire à Paris » (ODbL),
-  Orléans Métropole (Licence Ouverte), Office du Tourisme Métropolitain Nice Côte d'Azur (Licence Ouverte).
+  Orléans Métropole, Bordeaux Métropole, Office du Tourisme Métropolitain Nice Côte d'Azur (Licence Ouverte).
 Aucune donnée personnelle n'est reprise (ni nom de particulier, ni téléphone, ni e-mail, ni image).
 """
 import csv, datetime, io, json, math, re, urllib.request, urllib.parse
@@ -208,19 +208,30 @@ def evenements_villes(auj, fin):
         print('Nice Côte d\'Azur :', n)
     except Exception as e:
         print('Nice Côte d\'Azur indisponible', e)
-    try:   # Orléans Métropole (OpenAgenda de la métropole)
-        n = 0
-        for r in ods('https://data.orleans-metropole.fr', 'agenda-orleans-metropole', 'lastdate_end>="%s"' % a):
-            g = r.get('location_coordinates') or {}
-            try:
-                tm = [(t['begin'], t['end']) for t in json.loads(r.get('timings') or '[]')]
-            except Exception:
-                tm = [(r.get('firstdate_begin'), r.get('lastdate_end'))]
-            x = ev(r.get('title_fr'), r.get('description_fr'), [r.get('keywords_fr') or ''], tm, g.get('lat'), g.get('lon'), r.get('location_city'),
-                   ', '.join(x for x in (r.get('location_name'), r.get('location_address')) if x), r.get('canonicalurl'), 'Orléans Métropole',
-                   'or' + str(r.get('uid')), auj, fin)
-            if x: out.append(x); n += 1
-        print('Orléans :', n)
-    except Exception as e:
-        print('Orléans indisponible', e)
+    # agendas des métropoles au format OpenAgenda (publiés par les collectivités elles-mêmes)
+    for base, ds, nom, pre in (('https://data.orleans-metropole.fr', 'agenda-orleans-metropole', 'Orléans Métropole', 'or'),
+                               ('https://datahub.bordeaux-metropole.fr', 'met_agenda', 'Bordeaux Métropole', 'bx')):
+        try:
+            n = 0
+            for r in ods(base, ds, 'lastdate_end>="%s" and firstdate_begin<="%s"' % (a, fin.isoformat())):
+                st = r.get('status')
+                st = (json.loads(st) if isinstance(st, str) and st.startswith('{') else st) or {}
+                lib = ((st.get('label') or {}).get('fr') or '') if isinstance(st, dict) else str(st)
+                if re.search(r'annul|report|d[ée]plac', lib, re.I):
+                    continue
+                g = r.get('location_coordinates') or {}
+                try:
+                    tm = [(x['begin'], x['end']) for x in (json.loads(r['timings']) if isinstance(r.get('timings'), str) else r.get('timings') or [])]
+                except Exception:
+                    tm = []
+                tm = tm or [(r.get('firstdate_begin'), r.get('lastdate_end'))]
+                kw = r.get('keywords_fr') or ''
+                x = ev(r.get('title_fr'), r.get('description_fr'), [kw if isinstance(kw, str) else ' '.join(kw)], tm, g.get('lat'), g.get('lon'),
+                       r.get('location_city'), ', '.join(v for v in (r.get('location_name'), r.get('location_address')) if v),
+                       r.get('canonicalurl') or ('https://openagenda.com/agendas/%s/events/%s' % (r.get('originagenda_uid'), r.get('slug')) if r.get('slug') else ''),
+                       nom, pre + str(r.get('uid')), auj, fin)
+                if x: out.append(x); n += 1
+            print(nom, ':', n)
+        except Exception as e:
+            print(nom, 'indisponible', e)
     return out
