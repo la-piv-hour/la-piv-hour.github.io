@@ -1,0 +1,151 @@
+"""La Piv' Hour : bars, pubs, boîtes et salles de France (OpenStreetMap, ODbL) + festivals (ministère de la Culture, Licence Ouverte).
+
+Appelé par evenements.py. Écrit data/osm/<lat>_<lon>.json, data/fest/<lat>_<lon>.json et leurs meta.json.
+- OpenStreetMap n'est interrogé qu'une fois par semaine (politesse envers le service Overpass) ;
+  entre-temps, ou si Overpass est en panne, on reprend les fichiers déjà publiés.
+"""
+import csv, datetime, io, json, math, os, re, urllib.request, urllib.parse
+
+SITE = 'https://la-piv-hour.github.io/'
+UA = {'User-Agent': 'la-piv-hour (site personnel non commercial ; https://la-piv-hour.github.io/)'}
+OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+FEST_CSV = 'https://static.data.gouv.fr/resources/liste-des-festivals-en-france/20250827-132958/festivals-global-festivals-pl.csv'
+
+
+def lire(url, timeout=120, data=None):
+    req = urllib.request.Request(url, headers=UA, data=data)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def case(la, lo):
+    return '%d_%d' % (math.floor(la), math.floor(lo))
+
+
+def lien(u):
+    u = re.sub(r'^https?://', '', str(u or '').strip(), flags=re.I)
+    return 'https://' + u if re.match(r'^[a-z0-9][a-z0-9.\-]*\.[a-z]{2,}(/[^\s"\'<>]*)?$', u, re.I) else ''
+
+
+def txt(s, n):
+    return re.sub(r'\s+', ' ', str(s or '')).strip()[:n]
+
+
+def ecrire(dest, dossier, cases, meta):
+    d = os.path.join(dest, 'data', dossier)
+    os.makedirs(d, exist_ok=True)
+    for k, L in cases.items():
+        with open(os.path.join(d, k + '.json'), 'w', encoding='utf-8') as f:
+            json.dump(L, f, ensure_ascii=False, separators=(',', ':'))
+    meta = dict(meta, cases=sorted(cases), n=sum(len(L) for L in cases.values()))
+    with open(os.path.join(d, 'meta.json'), 'w', encoding='utf-8') as f:
+        json.dump(meta, f, ensure_ascii=False)
+    return meta['n']
+
+
+def precedent(dossier):
+    """Les fichiers déjà en ligne (pour garder les données si la source est en panne)."""
+    try:
+        meta = json.loads(lire(SITE + 'data/%s/meta.json' % dossier, 60))
+        cases = {k: json.loads(lire(SITE + 'data/%s/%s.json' % (dossier, k), 60)) for k in meta['cases']}
+        return meta, cases
+    except Exception as e:
+        print('pas de version précédente pour', dossier, e)
+        return None, None
+
+
+def adresses(points):
+    """Adresse la plus proche (Base Adresse Nationale / Géoplateforme IGN, Licence Ouverte) pour une liste de (lat, lon)."""
+    res = [None] * len(points)
+    for i in range(0, len(points), 4000):
+        lot = points[i:i + 4000]
+        corps = 'lat,lon\n' + '\n'.join('%s,%s' % p for p in lot)
+        b = '----pivhour' + str(i)
+        data = ('--%s\r\nContent-Disposition: form-data; name="data"; filename="points.csv"\r\nContent-Type: text/csv\r\n\r\n%s\r\n'
+                '--%s\r\nContent-Disposition: form-data; name="indexes"\r\n\r\naddress\r\n--%s--\r\n' % (b, corps, b, b)).encode()
+        try:
+            req = urllib.request.Request('https://data.geopf.fr/geocodage/reverse/csv', data=data,
+                                         headers=dict(UA, **{'Content-Type': 'multipart/form-data; boundary=' + b}))
+            with urllib.request.urlopen(req, timeout=300) as r:
+                rows = list(csv.DictReader(io.StringIO(r.read().decode('utf-8'))))
+            for k, row in enumerate(rows[:len(lot)]):
+                if row.get('result_name'):
+                    d = float(row.get('result_distance') or 0)
+                    res[i + k] = ('près du ' if d > 40 else '') + row['result_name'] + (', ' + row['result_city'] if row.get('result_city') else '')
+        except Exception as e:
+            print('adresses BAN, lot', i, e)
+    return res
+
+
+def bars(dest, auj):
+    meta, cases = precedent('osm')
+    if meta and cases and (auj - datetime.date.fromisoformat(meta['maj'])).days < 7:
+        print('bars OpenStreetMap : on garde la version du', meta['maj'])
+        return ecrire(dest, 'osm', cases, {k: v for k, v in meta.items() if k not in ('cases', 'n')})
+    q = ('[out:json][timeout:600][maxsize:1073741824];area["ISO3166-1"="FR"][admin_level=2]->.fr;'
+         'nwr["amenity"~"^(bar|pub|nightclub|music_venue)$"]["name"](area.fr);out center tags;')
+    j = None
+    for u in OVERPASS:
+        try:
+            j = json.loads(lire(u, 700, urllib.parse.urlencode({'data': q}).encode()))
+            if len(j.get('elements', [])) < 10000:
+                raise ValueError('réponse incomplète')
+            break
+        except Exception as e:
+            print('Overpass', u, e)
+            j = None
+    if not j:
+        if cases:
+            print('Overpass indisponible : on garde la version du', meta['maj'])
+            return ecrire(dest, 'osm', cases, {k: v for k, v in meta.items() if k not in ('cases', 'n')})
+        print('Overpass indisponible et pas de version précédente : l\'appli utilisera le serveur')
+        return 0
+    out = {}
+    for e in j['elements']:
+        t = e.get('tags', {})
+        la = e.get('lat', (e.get('center') or {}).get('lat'))
+        lo = e.get('lon', (e.get('center') or {}).get('lon'))
+        if la is None or lo is None or not t.get('name'):
+            continue
+        a = t.get('amenity')
+        rue = ' '.join(x for x in (t.get('addr:housenumber'), t.get('addr:street')) if x)
+        x = {'n': txt(t['name'], 80), 't': 'boite' if a == 'nightclub' else 'salle' if a == 'music_venue' else 'bar',
+             'la': round(la, 5), 'lo': round(lo, 5)}
+        if t.get('opening_hours'): x['h'] = txt(t['opening_hours'], 160)
+        if t.get('happy_hours'): x['hh'] = txt(t['happy_hours'], 120)
+        ad = txt(rue + (', ' + t['addr:city'] if t.get('addr:city') else ''), 120)
+        if ad: x['a'] = ad
+        w = lien(t.get('website') or t.get('contact:website'))
+        if w: x['w'] = w[:300]
+        out.setdefault(case(la, lo), []).append(x)
+    sans = [x for L in out.values() for x in L if 'a' not in x]
+    for x, ad in zip(sans, adresses([(x['la'], x['lo']) for x in sans])):
+        if ad: x['a'] = txt(ad, 120)
+    return ecrire(dest, 'osm', out, {'maj': auj.isoformat(), 'source': '© contributeurs OpenStreetMap, ODbL 1.0'})
+
+
+def festivals(dest, auj):
+    try:
+        brut = lire(FEST_CSV, 120).decode('utf-8').lstrip('﻿')
+    except Exception as e:
+        print('festivals indisponibles', e)
+        meta, cases = precedent('fest')
+        return ecrire(dest, 'fest', cases, {k: v for k, v in meta.items() if k not in ('cases', 'n')}) if cases else 0
+    r = csv.reader(io.StringIO(brut), delimiter=';')
+    h = [c.lstrip('﻿').strip() for c in next(r)]
+    c = {n: h.index(n) for n in ('Nom du festival', 'Commune principale de déroulement', 'Géocodage xy', 'Période principale de déroulement du festival',
+                                 'Discipline dominante', 'Sous-catégorie musique', 'Sous-catégorie spectacle vivant', 'Site internet du festival')}
+    out = {}
+    for x in r:
+        if len(x) < len(h) or x[c['Discipline dominante']].strip() not in ('Musique', 'Spectacle vivant', 'Pluridisciplinaire'):
+            continue
+        try:
+            la, lo = [float(s) for s in x[c['Géocodage xy']].split(',')]
+        except ValueError:
+            continue
+        nom = txt(x[c['Nom du festival']], 120)
+        genre = txt(x[c['Sous-catégorie musique']] or x[c['Sous-catégorie spectacle vivant']] or x[c['Discipline dominante']], 120)
+        out.setdefault(case(la, lo), []).append({'n': nom, 'v': txt(x[c['Commune principale de déroulement']], 60), 'la': round(la, 5), 'lo': round(lo, 5),
+            'p': txt(x[c['Période principale de déroulement du festival']], 80), 'g': genre, 'w': lien(x[c['Site internet du festival']])[:300],
+            'b': bool(re.search(r'banda|pe[ñn]a|feria|fanfare', nom + ' ' + genre, re.I))})
+    return ecrire(dest, 'fest', out, {'maj': auj.isoformat(), 'source': 'Ministère de la Culture, data.gouv.fr, Licence Ouverte 2.0'})

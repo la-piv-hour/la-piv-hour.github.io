@@ -883,6 +883,19 @@ function casesAutour(r = rayon){
     for(let b = Math.floor(pos.lon - dg); b <= Math.floor(pos.lon + dg); b++) K.push(a + '_' + b);
   return K;
 }
+// ----- bars, boîtes (OpenStreetMap) et festivals préparés par le site : réponse instantanée, sans serveur -----
+const fichiers = {};
+function fichier(chemin, defaut){ return fichiers[chemin] || (fichiers[chemin] = fetch(chemin).then(r => r.ok ? r.json() : defaut).catch(() => defaut)); }
+async function autourLocal(p, r){
+  const [mo, mf] = await Promise.all([fichier('data/osm/meta.json', null), fichier('data/fest/meta.json', null)]);
+  if(!mo || !mf) return null;                                   // données pas encore prêtes : on passe par le serveur
+  const rf = Math.max(r, 10), CO = casesAutour(r).filter(k => mo.cases.includes(k)), CF = casesAutour(rf).filter(k => mf.cases.includes(k));
+  const [LO, LF] = await Promise.all([Promise.all(CO.map(k => fichier('data/osm/' + k + '.json', []))), Promise.all(CF.map(k => fichier('data/fest/' + k + '.json', [])))]);
+  let lieux = LO.flat().map(x => Object.assign({ d: km(p.lat, p.lon, x.la, x.lo) }, x)).filter(x => x.d <= r).sort((a, b) => a.d - b.d);
+  let nb = 0; lieux = lieux.filter(x => x.t !== 'bar' || ++nb <= 400);
+  const festivals = LF.flat().map(f => Object.assign({ d: km(p.lat, p.lon, f.la, f.lo) }, f)).filter(f => f.d <= rf).sort((a, b) => a.d - b.d).slice(0, 300);
+  return { lieux, festivals, concerts: [], erreurs: [], rayonLieux: r, ticketmaster: false };
+}
 const evProm = {};
 async function chargerEvDT(r){
   const K = casesAutour(r), nouveaux = K.filter(k => !(k in evProm));
@@ -1110,7 +1123,7 @@ async function allerA(p, label){
   pos = { lat: p.lat, lon: p.lon }; autourData = null;
   const ou = $('ou'); ou.textContent = ''; ou.append('📍 ', el('b', '', label), ' · rayon ' + rayon + ' km');
   kitData = null; rendreAutour(); rendre(); chargerEvDT(); majRebours();
-  try{ autourData = await gs('autour', pos.lat, pos.lon, rayon); }
+  try{ const p = pos; const loc = await autourLocal(p, rayon); if(p !== pos) return; autourData = loc || await gs('autour', pos.lat, pos.lon, rayon); }
   catch(e){ autourData = { lieux: [], festivals: [], concerts: [], erreurs: ['Recherche impossible pour le moment, réessaie.'], rayonLieux: rayon }; }
   $('cred-tm').hidden = !autourData.ticketmaster; meteo();
   rendreAutour();

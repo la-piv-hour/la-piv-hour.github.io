@@ -8,6 +8,8 @@ Usage : python outils/evenements.py <dossier_de_sortie> [fichier_fma.csv_local]
 - écrit data/ev/<lat>_<lon>.json (cases de 1 degré) + data/ev/meta.json.
 """
 import csv, datetime, io, json, math, os, re, shutil, sys, urllib.request, zoneinfo
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lieux
 
 DATASET = 'https://www.data.gouv.fr/api/1/datasets/datatourisme-la-plateforme-nationale-des-donnees-touristiques/'
 JOURS = 60
@@ -137,6 +139,8 @@ def main():
         json.dump({'maj': auj.isoformat(), 'n': n, 'cases': sorted(cases), 'jours': JOURS,
                    'source': 'DATAtourisme (ADN Tourisme et offices de tourisme), Licence Ouverte 2.0'}, f, ensure_ascii=False)
     print(n, 'événements dans', len(cases), 'cases')
+    print(lieux.festivals(dest, auj), 'festivals')
+    print(lieux.bars(dest, auj), 'bars, pubs, boîtes et salles OpenStreetMap')
     if n < 1000:
         raise SystemExit('Trop peu d\'événements : on garde la version publiée.')
 
