@@ -192,7 +192,15 @@ def kit(dest, auj):
         print('kit de soirée : on garde la version du', meta['maj'])
         return ecrire(dest, 'kit', cases, {k: v for k, v in meta.items() if k not in ('cases', 'n')})
     out, rate = {}, []
-    for ty, q in KIT_Q.items():
+    recent = meta and cases and (auj - datetime.date.fromisoformat(meta['maj'])).days < 7
+    a_chercher = list(meta['manque']) if recent else list(KIT_Q)   # version récente : on ne redemande que ce qui manque
+    if recent:
+        for L in cases.values():
+            for x in L:
+                if x['t'] not in a_chercher:
+                    out.setdefault(case(x['la'], x['lo']), []).append(x)
+    for ty in a_chercher:
+        q = KIT_Q[ty]
         req = '[out:json][timeout:600][maxsize:1073741824];area["ISO3166-1"="FR"][admin_level=2]->.fr;(' + q + ');out center tags;'
         j = None
         for u in OVERPASS:
@@ -220,10 +228,10 @@ def kit(dest, auj):
                 if x['t'] in anciens:
                     out.setdefault(case(x['la'], x['lo']), []).append(x)
         rate = [r for r in rate if r not in anciens]
-    if len(rate) == len(KIT_Q):
+    if len(rate) == len(a_chercher) and not recent:
         if cases:
             return ecrire(dest, 'kit', cases, {k: v for k, v in meta.items() if k not in ('cases', 'n')})
         print('kit : Overpass indisponible, l\'appli cherchera en direct')
         return 0
     # « manque » non vide : nouvel essai la nuit suivante ; l'appli cherche ces types en direct
-    return ecrire(dest, 'kit', out, {'maj': auj.isoformat(), 'manque': rate, 'source': '© contributeurs OpenStreetMap, ODbL 1.0'})
+    return ecrire(dest, 'kit', out, {'maj': meta['maj'] if recent else auj.isoformat(), 'manque': rate, 'source': '© contributeurs OpenStreetMap, ODbL 1.0'})
