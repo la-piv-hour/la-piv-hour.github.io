@@ -140,6 +140,14 @@ select{border:1px solid var(--ligne);background:var(--surface);color:var(--fg);b
 .tb-x{border:0;background:#fff;color:var(--rouge);font:700 16px var(--f-txt);border-radius:999px;padding:9px 18px}
 .tb-x:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .tous-bars .filtres{top:0}
+.kit-filtres{display:grid;gap:8px;margin:6px 0 4px}
+.garde{display:grid;gap:6px;background:var(--biere-fond);border:2px solid var(--rouge);border-radius:16px;padding:12px 14px;box-shadow:4px 4px 0 var(--or)}
+.garde b{font:700 16px var(--f-txt);color:var(--rouge)}.garde span{font-size:14px}.garde small{font-size:12.5px;color:var(--doux)}
+.garde-a{display:flex;flex-wrap:wrap;gap:8px}.garde-a a{text-decoration:none;border-radius:999px;padding:8px 14px;font:700 14px var(--f-txt)}
+.kit-types,.kit-opts{display:flex;flex-wrap:wrap;gap:6px}
+.kit-types button,.kit-opts button{border:1px solid var(--ligne);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 12px;font:700 13.5px var(--f-txt)}
+.kit-types button[aria-pressed="true"]{background:#455a64;border-color:#455a64;color:#fff}
+.kit-opts button[aria-pressed="true"]{background:var(--rouge);border-color:var(--rouge);color:#fff}
 .astuce{background:var(--biere-fond);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;margin:4px 0 8px}
 .voile.age{background:rgba(120,8,12,.92);z-index:40}
 .voile.age .panneau{max-width:420px}
@@ -412,6 +420,7 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
   </div>
   <div class="onglets" id="onglets" role="group" aria-label="Que cherches-tu ?"></div>
   <div class="carte-wrap" id="carte-wrap" hidden><div id="carte" aria-label="Carte des lieux autour de toi"></div></div>
+  <div class="kit-filtres" id="kit-filtres" hidden></div>
   <div class="vue-bar"><p class="resume" id="a-resume"></p><button class="vue-jour" id="vue-jour" aria-pressed="false" hidden>🗓️ Par jour</button></div>
   <div id="a-liste" class="grille"></div>
   <p class="credits">Bars, boîtes et happy hours : © contributeurs OpenStreetMap (ODbL). Fêtes, concerts, spectacles, expos et marchés : DATAtourisme, offices de tourisme (Licence Ouverte 2.0), mis à jour chaque nuit. Festivals : ministère de la Culture (data.gouv.fr, Licence Ouverte). Adresses : Base Adresse Nationale / IGN (Licence Ouverte). <span id="cred-tm" hidden>Concerts avec billets : Ticketmaster. </span>Vérifie toujours auprès de l'organisateur avant de te déplacer.</p>
@@ -568,7 +577,7 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
       <li>Fêtes, concerts, spectacles, expositions, marchés et sorties : DATAtourisme, base nationale des offices de tourisme (ADN Tourisme), data.gouv.fr, Licence Ouverte 2.0. Mise à jour automatique chaque nuit ; seuls le nom, les dates, le lieu, une courte description et le site de l'organisateur sont repris (ni image, ni téléphone, ni e-mail).</li>
       <li>Festivals : « Liste des festivals en France », ministère de la Culture, data.gouv.fr, Licence Ouverte 2.0. Positions au centre de la commune ; dates exactes sur le site de chaque festival.</li>
       <li>Adresses et recherche de lieu : Base Adresse Nationale / Géoplateforme IGN, Licence Ouverte 2.0.</li>
-      <li>Kit de soirée (toilettes, distributeurs, taxis, pharmacies, points d'eau) : © contributeurs OpenStreetMap (ODbL), interrogé à la demande.</li>
+      <li>Kit de soirée (toilettes, distributeurs, taxis, pharmacies, points d'eau, urgences, police, défibrillateurs, parkings, vélos, gares) : © contributeurs OpenStreetMap (ODbL), interrogé à la demande.</li>
       <li>Fonds de carte : © contributeurs OpenStreetMap. Bibliothèque Leaflet (licence BSD). Polices DM Sans, DM Mono et Shrikhand (SIL Open Font License).</li>
       <li>Météo : Open-Meteo.com (données CC BY 4.0), usage non commercial.</li>
       <li>La base des bars de La Piv' Hour est diffusée sous licence ODbL 1.0 : chacun peut la télécharger et la réutiliser aux mêmes conditions.</li>
@@ -1024,7 +1033,10 @@ function carteAutour(it){
     if(k.h) ligne('🕔', ohFr(k.h), 'mono');
     if(k.t === 'toilets') ligne('💶', k.fee === 'yes' ? 'Payantes' : k.fee === 'no' ? 'Gratuites' : '');
     if(k.wc === 'yes') ligne('♿', 'Accessible en fauteuil');
-    if(k.op) ligne('🏦', k.op);
+    if(k.op) ligne(k.t === 'velo' ? '🚲' : '🏦', k.op);
+    if(k.t === 'parking'){ ligne('💶', k.fee === 'no' ? 'Gratuit' : k.fee === 'yes' ? 'Payant' : ''); if(k.cap) ligne('🚗', k.cap + ' places'); }
+    if(k.t === 'defib'){ if(k.ou) ligne('📍', k.ou); ligne('ℹ️', k.ind === 'yes' ? 'À l’intérieur d’un bâtiment (accessible aux heures d’ouverture)' : 'Appelle le 15 ou le 112 en cas d’urgence'); }
+    if(k.t === 'urgences') ligne('🚑', 'Urgence vitale : appelle le 15 ou le 112');
   } else if(it.f){
     const f = it.f;
     ligne('🗓️', f.p ? f.p.replace(/^./, s => s.toUpperCase()) : 'Période non indiquée', 'quand');
@@ -1058,6 +1070,7 @@ function rendreOnglets(L){
 function rendreAutour(){
   const L = elementsAutour(); let vue = onglet === 'tout' ? L : onglet === 'fav' ? L.filter(estFav) : onglet === 'kit' ? kitItems() : L.filter(x => x.cat === onglet);
   if(onglet === 'kit' && pos && !kitData) chargerKit();
+  rendreKitFiltres();
   if(vueJour) vue = vue.filter(x => x.ev && x.ev.date).sort((a, b) => a.ev.date.localeCompare(b.ev.date) || a.d - b.d);
   rendreOnglets(L);
   if(onglet === 'fav' && !pos){
@@ -1086,7 +1099,7 @@ function rendreAutour(){
     else $('a-resume').textContent = vue.length + ' événement' + (vue.length > 1 ? 's' : '') + ' à moins de ' + rayon + ' km, jour par jour.';
     $('a-liste').replaceChildren(...out);
   } else $('a-liste').replaceChildren(...vue.slice(0, 120).map(carteAutour));
-  if(onglet === 'kit' && pos) $('a-resume').textContent = kitData ? (vue.length ? vue.length + ' adresse' + (vue.length > 1 ? 's' : '') + ' pratique' + (vue.length > 1 ? 's' : '') + ' à moins de ' + kitRayon() + ' km : toilettes, distributeurs, taxis, pharmacies, points d’eau.' : 'Rien de recensé à moins de ' + kitRayon() + ' km.') + (kitData.err ? ' ' + kitData.err : '') : 'Recherche des toilettes, distributeurs, taxis, pharmacies et points d’eau…';
+  if(onglet === 'kit' && pos) $('a-resume').textContent = kitData ? (vue.length ? vue.length + ' adresse' + (vue.length > 1 ? 's' : '') + ' pratique' + (vue.length > 1 ? 's' : '') + ' à moins de ' + kitRayon() + ' km, de la plus proche à la plus loin.' : 'Rien ne correspond à moins de ' + kitRayon() + ' km : enlève un filtre ou élargis la distance.') + (kitData.err ? ' ' + kitData.err : '') : 'Recherche des toilettes, distributeurs, taxis, pharmacies, urgences, défibrillateurs, parkings, gares…';
   dessinerCarte(vue);
 }
 function carteEvSansPos(e){
@@ -1116,7 +1129,7 @@ async function dessinerCarte(vue){
   coucheL.clearLayers();
   L.marker([pos.lat, pos.lon], { icon: L.divIcon({ className: 'moi', html: '' }), title: 'Toi', zIndexOffset: 1000 }).addTo(coucheL);
   L.circle([pos.lat, pos.lon], { radius: rayon * 1000, color: '#c2185b', weight: 1, fillOpacity: .05 }).addTo(coucheL);
-  vue.slice(0, 250).forEach(it => {
+  vue.slice(0, onglet === 'kit' ? 80 : 250).forEach(it => {
     const ic = el('span', '', it.k ? KIT[it.k.t].e : it.cat === 'boite' && it.ev ? EMO.soiree : EMO[it.salle ? 'salle' : it.cat]);
     const m = L.marker([it.la, it.lo], { icon: L.divIcon({ className: 'pin c-' + it.cat, html: ic.outerHTML }), title: it.nom });
     const p = el('div'); p.append(el('b', '', it.nom), distTxt(it.d).m + ' · ' + distTxt(it.d).min);
@@ -1436,25 +1449,61 @@ async function lieuxSecours(p, data){
 }
 // ----- kit de soirée (OpenStreetMap via Overpass, à la demande) -----
 const KIT = { toilets: { e: '🚻', l: 'Toilettes publiques' }, atm: { e: '💶', l: 'Distributeur de billets' }, taxi: { e: '🚕', l: 'Station de taxis' },
-              pharmacy: { e: '💊', l: 'Pharmacie' }, drinking_water: { e: '🚰', l: 'Point d’eau potable' } };
-var kitData = null, kitEnCours = false;
-function kitRayon(){ return Math.min(rayon, 3); }
+              pharmacy: { e: '💊', l: 'Pharmacies' }, drinking_water: { e: '🚰', l: 'Point d’eau potable' }, urgences: { e: '🏥', l: 'Urgences (hôpital)' },
+              police: { e: '👮', l: 'Police / gendarmerie' }, defib: { e: '🫀', l: 'Défibrillateur' }, parking: { e: '🅿️', l: 'Parking' },
+              velo: { e: '🚲', l: 'Vélos en libre-service' }, gare: { e: '🚆', l: 'Gare' } };
+var kitData = null, kitEnCours = false, kitF = { type: 'tout', ouvert: false, gratuit: false, acces: false };
+function kitRayon(){ return Math.min(rayon, 5); }
 async function chargerKit(){
   if(kitEnCours || !pos) return; kitEnCours = true;
-  const R = kitRayon() * 1000, p = pos;
-  const q = '[out:json][timeout:25];nwr(around:' + R + ',' + p.lat + ',' + p.lon + ')["amenity"~"^(toilets|atm|taxi|pharmacy|drinking_water)$"];out center tags 400;';
+  const R = kitRayon() * 1000, p = pos, a = '(around:' + R + ',' + p.lat + ',' + p.lon + ')';
+  const q = '[out:json][timeout:30];(nwr' + a + '["amenity"~"^(toilets|atm|taxi|pharmacy|drinking_water|hospital|police|parking|bicycle_rental)$"];nwr' + a + '["emergency"="defibrillator"];nwr' + a + '["railway"="station"];);out center tags 1500;';
   const j = await overpass(q);
   kitEnCours = false;
   if(p !== pos) return;
-  kitData = (j?.elements || []).map(e => { const t = e.tags || {}, la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon;
-    return la == null || !KIT[t.amenity] ? null : { t: t.amenity, n: t.name || '', h: t.opening_hours || '', fee: t.fee || '', wc: t.wheelchair || '', op: t.amenity === 'atm' ? (t.operator || t.brand || '') : '', la, lo }; }).filter(Boolean);
+  kitData = (j?.elements || []).map(e => { const t = e.tags || {}, la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon; if(la == null) return null;
+    let ty = t.emergency === 'defibrillator' ? 'defib' : t.railway === 'station' ? 'gare' : t.amenity === 'hospital' ? (t.emergency === 'yes' ? 'urgences' : null)
+      : t.amenity === 'bicycle_rental' ? 'velo' : t.amenity;
+    if(!ty || !KIT[ty]) return null;
+    if(ty === 'parking' && /^(private|no|customers|permit)$/.test(t.access || '')) return null;
+    return { t: ty, n: (t.name || '').slice(0, 80), h: (t.opening_hours || (ty === 'urgences' ? '24/7' : '')).slice(0, 160), fee: t.fee || '', wc: t.wheelchair || '',
+      op: (ty === 'atm' || ty === 'velo' ? (t.operator || t.brand || t.network || '') : '').slice(0, 60), cap: ty === 'parking' ? (t.capacity || '') : '',
+      ou: ty === 'defib' ? (t['defibrillator:location'] || t.description || '').slice(0, 140) : '', ind: t.indoor || '', la, lo }; }).filter(Boolean);
   if(!j) kitData.err = 'Service OpenStreetMap momentanément indisponible, réessaie dans une minute.';
   rendreAutour();
 }
-function kitItems(){
+function kitTous(){
   if(!kitData || !pos) return [];
-  return kitData.map(k => ({ cat: 'kit', d: km(pos.lat, pos.lon, k.la, k.lo), la: k.la, lo: k.lo, nom: k.n || KIT[k.t].l, k }))
-    .filter(x => x.d <= kitRayon()).sort((a, b) => a.d - b.d);
+  return kitData.map(k => ({ cat: 'kit', d: km(pos.lat, pos.lon, k.la, k.lo), la: k.la, lo: k.lo, nom: k.n || KIT[k.t].l, k })).filter(x => x.d <= kitRayon());
+}
+function kitOk(x, sansType){
+  const k = x.k;
+  if(!sansType && kitF.type !== 'tout' && k.t !== kitF.type) return false;
+  if(kitF.ouvert){ const o = k.h ? ouvertOSM(k.h) : null; if(!o || !o.open) return false; }
+  if(kitF.gratuit && k.fee !== 'no') return false;
+  if(kitF.acces && k.wc !== 'yes') return false;
+  return true;
+}
+function kitItems(){ return kitTous().filter(x => kitOk(x)).sort((a, b) => a.d - b.d); }
+function rendreKitFiltres(){
+  const z = $('kit-filtres'); z.hidden = onglet !== 'kit' || !pos; $('vue-jour').hidden = !pos || onglet === 'kit'; if(z.hidden) return;
+  const T = kitTous(), types = el('div', 'kit-types');
+  ['tout'].concat(Object.keys(KIT)).forEach(k => {
+    const n = T.filter(x => (k === 'tout' || x.k.t === k) && kitOk(x, true)).length;
+    if(k !== 'tout' && !n && kitF.type !== k) return;
+    const b = el('button', '', (k === 'tout' ? '✨ Tout' : KIT[k].e + ' ' + KIT[k].l.replace(/ \(.*\)$/, '').replace('Toilettes publiques', 'Toilettes')) + (kitData ? ' · ' + n : ''));
+    b.setAttribute('aria-pressed', kitF.type === k ? 'true' : 'false'); b.onclick = () => { kitF.type = k; rendreAutour(); }; types.append(b);
+  });
+  const opts = el('div', 'kit-opts');
+  [['ouvert', '🟢 Ouvert maintenant'], ['gratuit', '🆓 Gratuit'], ['acces', '♿ Accessible']].forEach(([k, l]) => {
+    const b = el('button', '', l); b.setAttribute('aria-pressed', kitF[k] ? 'true' : 'false'); b.onclick = () => { kitF[k] = !kitF[k]; rendreAutour(); }; opts.append(b);
+  });
+  const g = el('div', 'garde'), h = new Date().getHours(), nuit = h >= 19 || h < 9 || jourIso(new Date()) === 7;
+  g.append(el('b', '', '🌙 Pharmacie de garde ' + (nuit ? '(c’est l’heure !)' : '(nuit, dimanche, jour férié)')), el('span', '', 'Le service officiel donne la plus proche ouverte :'));
+  const a1 = el('a', 'btn plein', '🔎 3237.fr'); a1.href = 'https://www.3237.fr/'; a1.target = '_blank'; a1.rel = 'noopener';
+  const a2 = el('a', 'btn', '📞 Appeler le 3237'); a2.href = 'tel:3237'; a2.target = '_top';
+  const ac = el('div', 'garde-a'); ac.append(a1, a2); g.append(ac, el('small', '', 'Service téléphonique payant. Urgence vitale : 15 ou 112.'));
+  z.replaceChildren(g, types, opts, el('p', 'doux petit', 'Rayon : ' + kitRayon() + ' km (change-le avec « Jusqu’à » plus haut, 5 km au plus). Données OpenStreetMap : ce qui n’y est pas renseigné (horaires, gratuité, accès) n’apparaît pas avec les filtres.'));
 }
 // ----- vue jour par jour -----
 var vueJour = false;
