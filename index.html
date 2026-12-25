@@ -143,6 +143,7 @@ select{border:1px solid var(--ligne);background:var(--surface);color:var(--fg);b
 .kit-ou{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:8px;background:linear-gradient(135deg,#8f0a12,#d7141a 60%,#ff3b30);color:#fff;border-radius:18px;padding:14px;box-shadow:4px 4px 0 var(--or)}
 .kit-ou b{font:700 17px var(--f-txt)}
 .kit-ou-l{display:flex;gap:8px;min-width:0}
+.kit-ou-msg{margin:0;background:rgba(0,0,0,.25);border-radius:12px;padding:9px 12px;font:600 14px/1.45 var(--f-txt);color:#fff}
 .kit-ou-km{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .kit-ou-km button{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:999px;padding:6px 13px;font:700 14px var(--f-num)}
 .kit-ou-km button[aria-pressed="true"]{background:#fff;color:var(--rouge);border-color:#fff}
@@ -1131,7 +1132,7 @@ function rendreAutour(){
     $('a-liste').replaceChildren(...out);
   } else $('a-liste').replaceChildren(...vue.slice(0, 120).map(carteAutour));
   if(hhLoin === 'liste') $('a-resume').textContent = 'Pas de happy hour connue à moins de ' + rayon + ' km. Voici les plus proches (30 km au plus), celles du jour en premier :';
-  if(hhLoin === 'rien') $('a-resume').textContent = 'Aucune happy hour connue à moins de 30 km' + (lieuNom && lieuNom !== 'Ta position' ? ' de ' + lieuNom : '') + '. Les happy hours viennent d’OpenStreetMap : peu de bars de ce coin les y ont renseignées.';
+  if(hhLoin === 'rien') $('a-resume').textContent = 'Aucune happy hour connue à moins de 30 km' + (lieuNom ? ' de ' + lieuNom : '') + '. Les happy hours viennent d’OpenStreetMap : peu de bars de ce coin les y ont renseignées.';
   if(onglet === 'kit' && pos) $('a-resume').textContent = kitData ? (vue.length ? vue.length + ' adresse' + (vue.length > 1 ? 's' : '') + ' pratique' + (vue.length > 1 ? 's' : '') + ' à moins de ' + kitRayon() + ' km, de la plus proche à la plus loin.' : 'Rien ne correspond à moins de ' + kitRayon() + ' km : enlève un filtre ou élargis la distance.') + (kitData.err ? ' ' + kitData.err : '') : 'Recherche des toilettes, distributeurs, taxis, pharmacies, urgences, défibrillateurs, parkings, gares…';
   dessinerCarte(vue);
 }
@@ -1177,7 +1178,7 @@ async function dessinerCarte(vue){
 
 // ----- position -----
 async function allerA(p, label){
-  pos = { lat: p.lat, lon: p.lon }; autourData = null;
+  pos = { lat: p.lat, lon: p.lon }; autourData = null; geoMsg = '';
   const ou = $('ou'); ou.textContent = ''; ou.append('📍 ', el('b', '', label), ' · rayon ' + rayon + ' km');
   kitData = null; majVueJour(); rendreAutour(); rendre(); chargerEvDT(); majRebours();
   try{ const p = pos; const loc = await autourLocal(p, rayon); if(p !== pos) return; autourData = loc || await gs('autour', pos.lat, pos.lon, rayon); }
@@ -1188,14 +1189,29 @@ async function allerA(p, label){
   if(surpriseApres){ surpriseApres = false; surprise(); }
 }
 let lieuNom = '';
+var geoMsg = '';
+function geoInfo(m){ geoMsg = m; $('ou').textContent = m; rendreKitFiltres(); }
 $('geo').onclick = () => {
-  const ou = $('ou');
-  if(!navigator.geolocation){ ou.textContent = 'Localisation indisponible sur cet appareil : tape ta ville à côté.'; return; }
-  ou.textContent = 'Localisation en cours… (autorise l’accès à ta position)';
-  navigator.geolocation.getCurrentPosition(
-    p => { lieuNom = 'Ta position'; allerA({ lat: p.coords.latitude, lon: p.coords.longitude }, lieuNom); },
-    () => { ou.textContent = 'Position refusée ou introuvable. Pas de souci : tape ta ville ou ton adresse à côté.'; $('lieu').focus(); },
-    { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  if(!navigator.geolocation){ geoInfo('Localisation indisponible sur cet appareil : tape ta ville.'); return; }
+  geoInfo('⏳ Localisation en cours… Si le téléphone le demande, touche « Autoriser ».');
+  const ok = async p => {
+    geoMsg = ''; lieuNom = 'ta position';
+    try{   // nom de la ville (Base Adresse Nationale), pour savoir où l'on cherche
+      const r = await fetch('https://data.geopf.fr/geocodage/reverse?lon=' + p.coords.longitude + '&lat=' + p.coords.latitude + '&limit=1');
+      const c = (await r.json()).features?.[0]?.properties?.city; if(c) lieuNom = 'ta position (' + c + ')';
+    }catch(e){}
+    allerA({ lat: p.coords.latitude, lon: p.coords.longitude }, lieuNom);
+  };
+  const ko = (e, retente) => {
+    if(e && e.code === 1){
+      geoInfo('🔒 Accès à ta position refusé. Pour l’autoriser : dans Brave, touche ⋮ puis ⓘ / « Paramètres du site » → Position → Autoriser (ou réglages Android → Applis → Brave → Autorisations → Position). En attendant, tape simplement ta ville.');
+      return;
+    }
+    if(retente){ navigator.geolocation.getCurrentPosition(ok, e2 => ko(e2, false), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }); return; }
+    geoInfo('📡 Position introuvable (GPS désactivé ou pas de signal). Active la localisation du téléphone et réessaie, ou tape ta ville.');
+  };
+  // d'abord rapide (réseau, position récente acceptée), puis GPS précis si ça ne répond pas
+  navigator.geolocation.getCurrentPosition(ok, e => ko(e, true), { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
 };
 $('f-lieu').addEventListener('submit', async e => {
   e.preventDefault();
@@ -1550,12 +1566,13 @@ function rendreKitFiltres(){
   const z = $('kit-filtres'); z.hidden = false; $('vue-jour').hidden = !pos || onglet === 'kit';
   const ou = el('form', 'kit-ou'); ou.noValidate = true;
   const nomO = (CATS.find(c => c.k === onglet) || {}).l || '';
-  const tit = el('b', '', pos ? '📍 Autour de : ' + (lieuNom || 'ta position') : (onglet === 'kit' ? '🧭 Kit de soirée' : onglet === 'tout' ? '📍 Sorties' : (CATS.find(c => c.k === onglet) || {}).e + ' ' + nomO) + ' : où es-tu ?');
+  const tit = el('b', '', pos ? '📍 Autour de ' + (lieuNom || 'ta position') : (onglet === 'kit' ? '🧭 Kit de soirée' : onglet === 'tout' ? '📍 Sorties' : (CATS.find(c => c.k === onglet) || {}).e + ' ' + nomO) + ' : où es-tu ?');
   const inp = el('input'); inp.type = 'search'; inp.placeholder = pos ? 'Changer de ville…' : 'Ta ville, ex. Marmande'; inp.setAttribute('aria-label', 'Ville ou adresse'); inp.maxLength = 120;
   const go = el('button', 'btn plein', '🔎 Chercher'); go.type = 'submit';
   const geo = el('button', 'kit-geo', pos ? '📍 Ma position actuelle' : '📍 Me localiser'); geo.type = 'button'; geo.onclick = () => $('geo').click();
   const lig = el('div', 'kit-ou-l'); lig.append(inp, go);
-  ou.append(tit, geo, el('span', 'kit-ou-ou', pos ? 'Changer de ville :' : '… ou tape ta ville :'), lig);
+  ou.append(tit, geo); if(geoMsg) ou.append(el('p', 'kit-ou-msg', geoMsg));
+  ou.append(el('span', 'kit-ou-ou', pos ? 'Changer de ville :' : '… ou tape ta ville :'), lig);
   if(onglet !== 'kit'){   // distance de recherche, comme la ville
     const dz = el('div', 'kit-ou-km'); dz.append(el('span', 'kit-ou-ou', 'Jusqu’à :'));
     [1, 3, 10, 30].forEach(v => { const b = el('button', '', v + ' km'); b.type = 'button'; b.setAttribute('aria-pressed', rayon === v ? 'true' : 'false');
