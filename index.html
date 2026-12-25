@@ -1090,6 +1090,14 @@ function rendreAutour(){
   const L = elementsAutour(); let vue = onglet === 'tout' ? L : onglet === 'fav' ? L.filter(estFav) : onglet === 'kit' ? kitItems() : L.filter(x => x.cat === onglet);
   if(onglet === 'kit' && pos && (!kitData || kitData.r !== kitR)) chargerKit();
   rendreKitFiltres();
+  let hhLoin = false;
+  if(onglet === 'hh' && pos && !vue.length && bars.length){
+    // aucune happy hour dans le rayon : les plus proches, même plus loin (celles du jour choisi)
+    const now = new Date();
+    vue = filtrerQuand(bars.filter(b => b.lat != null).map(b => ({ cat: 'hh', d: km(pos.lat, pos.lon, b.lat, b.lon), la: b.lat, lo: b.lon, nom: b.nom, b, e: etat(b, now) })))
+      .sort((a, b) => (a.e.k === 'non') - (b.e.k === 'non') || a.d - b.d).slice(0, 20);
+    hhLoin = vue.length > 0;
+  }
   if(vueJour) vue = vue.filter(x => x.ev && x.ev.date).sort((a, b) => a.ev.date.localeCompare(b.ev.date) || a.d - b.d);
   rendreOnglets(L);
   if(onglet === 'fav' && !pos){
@@ -1119,6 +1127,7 @@ function rendreAutour(){
     else $('a-resume').textContent = vue.length + ' événement' + (vue.length > 1 ? 's' : '') + ' à moins de ' + rayon + ' km, jour par jour.';
     $('a-liste').replaceChildren(...out);
   } else $('a-liste').replaceChildren(...vue.slice(0, 120).map(carteAutour));
+  if(hhLoin) $('a-resume').textContent = 'Pas de happy hour connue à moins de ' + rayon + ' km. Voici les plus proches' + (quand.k === 'tout' ? '' : ' (' + quandTxt() + ')') + ', celles du jour en premier :';
   if(onglet === 'kit' && pos) $('a-resume').textContent = kitData ? (vue.length ? vue.length + ' adresse' + (vue.length > 1 ? 's' : '') + ' pratique' + (vue.length > 1 ? 's' : '') + ' à moins de ' + kitRayon() + ' km, de la plus proche à la plus loin.' : 'Rien ne correspond à moins de ' + kitRayon() + ' km : enlève un filtre ou élargis la distance.') + (kitData.err ? ' ' + kitData.err : '') : 'Recherche des toilettes, distributeurs, taxis, pharmacies, urgences, défibrillateurs, parkings, gares…';
   dessinerCarte(vue);
 }
