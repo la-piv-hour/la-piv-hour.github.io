@@ -319,8 +319,8 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 .btn-hero.surprise:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .rebours{display:block;width:100%;margin-top:14px;text-align:left;border:0;border-radius:16px;background:var(--or);color:#3b0505;font:700 15px/1.35 var(--f-txt);padding:12px 16px;box-shadow:0 5px 0 var(--or-f)}
 .rebours b{font:400 20px var(--f-titre);display:block;color:var(--rouge)}
-.dates-nat{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px;scrollbar-width:none}
-.dates-nat span{flex:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:6px 12px;font:700 13px var(--f-txt);white-space:nowrap}
+.dates-nat{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.dates-nat span{max-width:100%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:6px 12px;font:700 13px var(--f-txt)}
 .dates-nat span small{font:500 12px var(--f-num);color:var(--or);margin-left:6px}
 .vue-bar{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .vue-bar .resume{flex:1}
@@ -371,6 +371,7 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
         <button class="btn-hero surprise" id="surprise">🎲 Surprends-moi !</button>
         <button class="btn-hero" id="go-autour">📍 Autour de moi</button>
         <button class="btn-hero" id="installer-h" hidden>📲 Installer l'appli</button>
+        <button class="btn-hero" id="kit-h">🧭 Kit de soirée</button>
         <button class="btn-hero" id="rentrer-h">🚕 Je rentre</button>
       </div>
       <div class="tableau" aria-live="polite">
@@ -1498,6 +1499,7 @@ async function surprise(){
   $('sur-carte').replaceChildren(carteAutour(it)); $('voile-surprise').hidden = false; $('sur-encore').hidden = false; $('sur-encore').focus();
 }
 $('surprise').onclick = surprise;
+$('kit-h').onclick = () => { onglet = 'kit'; vueJour = false; majVueJour(); rendreAutour(); versAutour(); };
 $('sur-encore').onclick = surprise;
 $('sur-ferme').onclick = () => { $('voile-surprise').hidden = true; };
 document.addEventListener('keydown', e => { if(e.key === 'Escape') $('voile-surprise').hidden = true; });
