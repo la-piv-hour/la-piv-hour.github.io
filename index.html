@@ -352,7 +352,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;
   <div class="carte-wrap" id="carte-wrap" hidden><div id="carte" aria-label="Carte des lieux autour de toi"></div></div>
   <p class="resume" id="a-resume"></p>
   <div id="a-liste" class="grille"></div>
-  <p class="credits">Bars, boîtes et happy hours : © contributeurs OpenStreetMap (ODbL). Adresses : Base Adresse Nationale / IGN (Licence Ouverte). Festivals : ministère de la Culture (data.gouv.fr, Licence Ouverte), dates exactes sur leur site. Concerts, bandas et soirées : ajoutés par les visiteurs<span id="cred-tm" hidden> et Ticketmaster</span>.</p>
+  <p class="credits">Bars, boîtes et happy hours : © contributeurs OpenStreetMap (ODbL). Fêtes, concerts, spectacles, expos et marchés : DATAtourisme, offices de tourisme (Licence Ouverte 2.0), mis à jour chaque nuit. Festivals : ministère de la Culture (data.gouv.fr, Licence Ouverte). Adresses : Base Adresse Nationale / IGN (Licence Ouverte). Concerts avec billets<span id="cred-tm" hidden> : Ticketmaster</span>. Vérifie toujours auprès de l'organisateur avant de te déplacer.</p>
 </section>
 
 <section class="wrap bloc" aria-labelledby="t-villes">
@@ -487,6 +487,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;
     <p>La Piv' Hour ne rédige aucun contenu sur les lieux et ne publie aucun contenu de visiteur : tout provient automatiquement de données publiques sous licence libre.</p>
     <ul>
       <li>Bars, pubs, boîtes, salles et happy hours : © contributeurs OpenStreetMap, licence ODbL (openstreetmap.org/copyright). Mise à jour automatique chaque mois. Pour ajouter ou corriger un lieu, il suffit de le faire sur OpenStreetMap.</li>
+      <li>Fêtes, concerts, spectacles, expositions, marchés et sorties : DATAtourisme, base nationale des offices de tourisme (ADN Tourisme), data.gouv.fr, Licence Ouverte 2.0. Mise à jour automatique chaque nuit ; seuls le nom, les dates, le lieu, une courte description et le site de l'organisateur sont repris (ni image, ni téléphone, ni e-mail).</li>
       <li>Festivals : « Liste des festivals en France », ministère de la Culture, data.gouv.fr, Licence Ouverte 2.0. Positions au centre de la commune ; dates exactes sur le site de chaque festival.</li>
       <li>Adresses et recherche de lieu : Base Adresse Nationale / Géoplateforme IGN, Licence Ouverte 2.0.</li>
       <li>Fonds de carte : © contributeurs OpenStreetMap. Bibliothèque Leaflet (licence BSD). Polices DM Sans, DM Mono et Shrikhand (SIL Open Font License).</li>
@@ -791,10 +792,37 @@ charger(); setInterval(charger, 120000);
 
 // ---------- Autour de moi ----------
 const CATS = [
-  { k: 'tout', e: '🎉', l: 'Tout' }, { k: 'fav', e: '❤️', l: 'Favoris' }, { k: 'hh', e: '🍻', l: 'Happy hours' }, { k: 'bar', e: '🍸', l: 'Bars' },
-  { k: 'boite', e: '🪩', l: 'Boîtes & soirées' }, { k: 'concert', e: '🎸', l: 'Concerts' }, { k: 'festival', e: '🎪', l: 'Festivals' }, { k: 'banda', e: '🎺', l: 'Bandas' }
+  { k: 'tout', e: '✨', l: 'Tout' }, { k: 'fav', e: '❤️', l: 'Favoris' }, { k: 'hh', e: '🍻', l: 'Happy hours' }, { k: 'bar', e: '🍸', l: 'Bars' },
+  { k: 'boite', e: '🪩', l: 'Boîtes & soirées' }, { k: 'concert', e: '🎸', l: 'Concerts' }, { k: 'festival', e: '🎪', l: 'Festivals' }, { k: 'banda', e: '🎺', l: 'Bandas & férias' },
+  { k: 'fete', e: '🎉', l: 'Fêtes & animations' }, { k: 'spectacle', e: '🎭', l: 'Spectacles' }, { k: 'expo', e: '🖼️', l: 'Expos' }, { k: 'marche', e: '🧺', l: 'Marchés' },
+  { k: 'sortie', e: '🗺️', l: 'Autres sorties' }
 ];
-const EMO = { hh: '🍻', bar: '🍸', boite: '🪩', concert: '🎸', festival: '🎪', banda: '🎺', soiree: '🪩', salle: '🎤' };
+const EMO = { hh: '🍻', bar: '🍸', boite: '🪩', concert: '🎸', festival: '🎪', banda: '🎺', soiree: '🪩', salle: '🎤', fete: '🎉', spectacle: '🎭', expo: '🖼️', marche: '🧺', sortie: '🗺️' };
+// ----- événements des offices de tourisme (DATAtourisme, Licence Ouverte 2.0), préparés chaque nuit par le site -----
+const evCases = {};
+function casesAutour(){
+  if(!pos) return [];
+  const dl = rayon / 111, dg = rayon / (111 * Math.cos(pos.lat * Math.PI / 180)), K = [];
+  for(let a = Math.floor(pos.lat - dl); a <= Math.floor(pos.lat + dl); a++)
+    for(let b = Math.floor(pos.lon - dg); b <= Math.floor(pos.lon + dg); b++) K.push(a + '_' + b);
+  return K;
+}
+async function chargerEvDT(){
+  const K = casesAutour().filter(k => !(k in evCases));
+  if(!K.length) return;
+  await Promise.all(K.map(async k => {
+    evCases[k] = [];
+    try{ const r = await fetch('data/ev/' + k + '.json'); if(r.ok) evCases[k] = await r.json(); }catch(e){}
+  }));
+  rendreAutour();
+}
+function evDT(x){
+  // la prochaine date qui correspond au filtre « Quand ? »
+  const p = periode(), o = (x.o || []).find(d => !p || chevauche(d[0], d[1], p)) || (x.o || [])[0];
+  if(!o) return null;
+  return { id: 'dt-' + x.id, type: x.ty, titre: x.t, groupes: '', lieu: '', adresse: x.a, ville: x.v, date: o[0], dateFin: o[1] !== o[0] ? o[1] : '',
+           debut: '', fin: '', prix: '', lien: x.u, lat: x.la, lon: x.lo, desc: x.ds, src: (x.s ? x.s + ' · ' : '') + 'DATAtourisme', autres: (x.o || []).length };
+}
 let pos = null, rayon = 3, onglet = 'tout', autourData = null, events = [], carteL = null, coucheL = null, leafletOk = null;
 if(cacheEv) events = cacheEv;
 
@@ -854,6 +882,8 @@ function elementsAutour(){
   const evs = events.concat(autourData?.concerts || []);
   evs.forEach(e => { const d = dansRayon(e.lat, e.lon); if(d === null) return;
     L.push({ cat: e.type === 'soiree' ? 'boite' : e.type, d, la: e.lat, lo: e.lon, nom: e.titre, ev: e }); });
+  casesAutour().forEach(k => (evCases[k] || []).forEach(x => { const d = dansRayon(x.la, x.lo); if(d === null) return;
+    const e = evDT(x); if(e) L.push({ cat: e.type, d, la: e.lat, lo: e.lon, nom: e.titre, ev: e }); }));
   (autourData?.festivals || []).forEach(f => { const d = km(pos.lat, pos.lon, f.la, f.lo); if(d > Math.max(rayon, 10)) return;
     L.push({ cat: f.b ? 'banda' : 'festival', d, la: f.la, lo: f.lo, nom: f.n, f }); });
   return filtrerQuand(L).sort((a, b) => a.d - b.d);
@@ -862,7 +892,8 @@ function elementsAutour(){
 function carteAutour(it){
   const c = el('article', 'bar');
   const tete = el('div', 'bar-top');
-  const lab = { hh: it.x ? 'Bar · happy hour' : 'Happy hour', bar: 'Bar', boite: 'Boîte de nuit', concert: it.salle ? 'Salle de concert' : 'Concert', festival: 'Festival', banda: it.f ? 'Festival de bandas' : 'Banda' }[it.cat];
+  const lab = { hh: it.x ? 'Bar · happy hour' : 'Happy hour', bar: 'Bar', boite: 'Boîte de nuit', concert: it.salle ? 'Salle de concert' : 'Concert', festival: 'Festival', banda: it.f ? 'Festival de bandas' : 'Banda · féria · fanfare',
+    fete: 'Fête · animation', spectacle: 'Spectacle', expo: 'Exposition', marche: 'Marché', sortie: 'Sortie' }[it.cat];
   const ct = el('div', 'cat'); ct.append(el('i', '', it.cat === 'boite' && it.ev ? EMO.soiree : EMO[it.salle ? 'salle' : it.cat]), it.ev?.type === 'soiree' ? 'Soirée' : lab);
   tete.append(ct, it.d == null ? '' : badge(it.d)); c.append(tete, el('h2', '', it.nom || 'Sans nom'));
   const info = el('div', 'info'), ligne = (e, t, cls) => { if(!t) return; const r = el('div'); r.append(el('span', '', e), el('span', cls || '', t)); info.append(r); };
@@ -887,6 +918,8 @@ function carteAutour(it){
     if(e.groupes) ligne('🎤', 'Avec : ' + e.groupes);
     ligne('📍', [e.lieu, e.adresse, e.ville].filter(Boolean).join(', '));
     if(e.prix) ligne('🎟️', e.prix);
+    if(e.desc) ligne('ℹ️', e.desc, 'doux');
+    if(e.autres > 1) ligne('🔁', 'Plusieurs dates dans les semaines à venir', 'doux');
     lien = lienSur(e.lien);
   } else if(it.f){
     const f = it.f;
@@ -935,7 +968,7 @@ function rendreAutour(){
   const lab = CATS.find(c => c.k === onglet).l.toLowerCase();
   const err = (autourData?.erreurs || []).join(' ');
   $('a-resume').textContent = (autourData ? (vue.length ? vue.length + ' résultat' + (vue.length > 1 ? 's' : '') + ' à moins de ' + rayon + ' km' + (quand.k === 'tout' ? '' : ', ' + quandTxt()) + ', du plus proche au plus loin.' :
-    'Rien trouvé (' + lab + ') à moins de ' + rayon + ' km. Élargis la distance ou ajoute ce que tu connais !') : 'Recherche autour de toi…') +
+    'Rien trouvé (' + lab + ') à moins de ' + rayon + ' km. Élargis la distance ou change de date.') : 'Recherche autour de toi…') +
     (autourData && rayon > autourData.rayonLieux ? ' Bars et boîtes affichés jusqu’à ' + autourData.rayonLieux + ' km.' : '') +
     (autourData && rayon < 10 && ['tout','festival','banda'].includes(onglet) ? ' Festivals : jusqu’à 10 km (situés au centre de leur commune).' : '') + (err ? ' ' + err : '');
   $('a-liste').replaceChildren(...vue.slice(0, 120).map(carteAutour));
@@ -983,7 +1016,7 @@ async function dessinerCarte(vue){
 async function allerA(p, label){
   pos = { lat: p.lat, lon: p.lon }; autourData = null;
   const ou = $('ou'); ou.textContent = ''; ou.append('📍 ', el('b', '', label), ' · rayon ' + rayon + ' km');
-  rendreAutour(); rendre();
+  rendreAutour(); rendre(); chargerEvDT();
   try{ autourData = await gs('autour', pos.lat, pos.lon, rayon); }
   catch(e){ autourData = { lieux: [], festivals: [], concerts: [], erreurs: ['Recherche impossible pour le moment, réessaie.'], rayonLieux: rayon }; }
   $('cred-tm').hidden = !autourData.ticketmaster; meteo();
