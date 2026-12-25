@@ -353,7 +353,7 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
 .nuit .moment button,.nuit .btn-hero.surprise{color:#a3124a}
 .nuit .nav-bas{box-shadow:0 -6px 24px rgba(255,45,111,.18)}
 .nuit .polaroid{box-shadow:0 0 30px rgba(255,45,111,.35),0 22px 50px rgba(0,0,0,.5)}
-@media (max-width:520px){.moment{font-size:15px}.vue-bar{flex-wrap:wrap}}
+@media (max-width:520px){.moment{font-size:15px}.vue-bar{flex-wrap:wrap}.vue-bar .resume{flex-basis:100%}.vue-jour{margin-left:auto}}
 </style>
 
 <section class="hero" aria-label="Accueil">
@@ -462,7 +462,7 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
       <p class="sur sombre">Le créateur</p>
       <h2 id="t-crea">À la vôtre !</h2>
       <p>La Piv' Hour est née autour d'une table, entre deux bouteilles et un air de banda. L'idée est simple : ne plus jamais rater un apéro, un concert ou une peña.</p>
-      <p>Tu connais un bon plan ? Ajoute-le. Un prix a changé ? Corrige-le. La carte vit grâce à vous.</p>
+      <p>Tu connais un bon plan ? Ajoute-le sur OpenStreetMap, la carte libre et collaborative : il apparaîtra ici tout seul. Les fêtes, concerts et marchés arrivent chaque nuit des offices de tourisme.</p>
       <p class="doux petit">À consommer avec modération. L'abus d'alcool est dangereux pour la santé.</p>
     </div>
   </section>
@@ -1114,6 +1114,7 @@ async function allerA(p, label){
   catch(e){ autourData = { lieux: [], festivals: [], concerts: [], erreurs: ['Recherche impossible pour le moment, réessaie.'], rayonLieux: rayon }; }
   $('cred-tm').hidden = !autourData.ticketmaster; meteo();
   rendreAutour();
+  if(!autourData.lieux.length && (autourData.erreurs || []).some(e => /OpenStreetMap/.test(e))) lieuxSecours(pos, autourData);
   if(surpriseApres){ surpriseApres = false; surprise(); }
 }
 let lieuNom = '';
@@ -1386,6 +1387,31 @@ function toast(t){ const x = $('toast'); x.textContent = t; x.hidden = false; cl
 
 
 // ================= v3.2 =================
+// ----- Overpass appelé directement par le téléphone (secours + kit de soirée) -----
+const OVERPASS_M = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+async function overpass(q){
+  for(const u of OVERPASS_M){
+    try{ const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
+      const r = await fetch(u, { method: 'POST', body: new URLSearchParams({ data: q }), signal: ctl.signal }); clearTimeout(to);
+      if(r.ok) return await r.json(); }catch(e){}
+  }
+  return null;
+}
+async function lieuxSecours(p, data){
+  const R = Math.round(data.rayonLieux * 1000);
+  data.erreurs = data.erreurs.filter(e => !/OpenStreetMap/.test(e)).concat('Recherche des bars et boîtes en cours…'); rendreAutour();
+  const j = await overpass('[out:json][timeout:25];nwr["amenity"~"^(bar|pub|nightclub|music_venue)$"]["name"](around:' + R + ',' + p.lat + ',' + p.lon + ');out center tags 1500;');
+  if(p !== pos || data !== autourData) return;
+  data.erreurs = data.erreurs.filter(e => !/en cours/.test(e));
+  if(!j){ data.erreurs.push('Bars et boîtes momentanément indisponibles (OpenStreetMap surchargé). Réessaie dans quelques minutes.'); rendreAutour(); return; }
+  const t80 = s => String(s || '').slice(0, 160);
+  let L = (j.elements || []).map(e => { const t = e.tags || {}, la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon; if(la == null) return null;
+    const a = t.amenity, rue = [t['addr:housenumber'], t['addr:street']].filter(Boolean).join(' ');
+    return { n: t80(t.name).slice(0, 80), t: a === 'nightclub' ? 'boite' : a === 'music_venue' ? 'salle' : 'bar', la: Math.round(la * 1e5) / 1e5, lo: Math.round(lo * 1e5) / 1e5,
+      h: t80(t.opening_hours), hh: t80(t.happy_hours).slice(0, 120), a: (rue + (t['addr:city'] ? ', ' + t['addr:city'] : '')).slice(0, 120), w: lienSur(t.website || t['contact:website'] || ''), d: km(p.lat, p.lon, la, lo) }; }).filter(Boolean);
+  L.sort((a, b) => a.d - b.d); let nb = 0; L = L.filter(x => x.t !== 'bar' || ++nb <= 400);
+  data.lieux = L; rendreAutour();
+}
 // ----- kit de soirée (OpenStreetMap via Overpass, à la demande) -----
 const KIT = { toilets: { e: '🚻', l: 'Toilettes publiques' }, atm: { e: '💶', l: 'Distributeur de billets' }, taxi: { e: '🚕', l: 'Station de taxis' },
               pharmacy: { e: '💊', l: 'Pharmacie' }, drinking_water: { e: '🚰', l: 'Point d’eau potable' } };
@@ -1395,13 +1421,7 @@ async function chargerKit(){
   if(kitEnCours || !pos) return; kitEnCours = true;
   const R = kitRayon() * 1000, p = pos;
   const q = '[out:json][timeout:25];nwr(around:' + R + ',' + p.lat + ',' + p.lon + ')["amenity"~"^(toilets|atm|taxi|pharmacy|drinking_water)$"];out center tags 400;';
-  const M = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
-  let j = null;
-  for(const u of M){
-    try{ const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
-      const r = await fetch(u, { method: 'POST', body: new URLSearchParams({ data: q }), signal: ctl.signal }); clearTimeout(to);
-      if(r.ok){ j = await r.json(); break; } }catch(e){}
-  }
+  const j = await overpass(q);
   kitEnCours = false;
   if(p !== pos) return;
   kitData = (j?.elements || []).map(e => { const t = e.tags || {}, la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon;
