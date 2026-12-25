@@ -1449,7 +1449,7 @@ async function lieuxSecours(p, data){
 }
 // ----- kit de soirée (OpenStreetMap via Overpass, à la demande) -----
 const KIT = { toilets: { e: '🚻', l: 'Toilettes publiques' }, atm: { e: '💶', l: 'Distributeur de billets' }, taxi: { e: '🚕', l: 'Station de taxis' },
-              pharmacy: { e: '💊', l: 'Pharmacies' }, drinking_water: { e: '🚰', l: 'Point d’eau potable' }, urgences: { e: '🏥', l: 'Urgences (hôpital)' },
+              pharmacy: { e: '💊', l: 'Pharmacie' }, drinking_water: { e: '🚰', l: 'Point d’eau potable' }, urgences: { e: '🏥', l: 'Urgences (hôpital)' },
               police: { e: '👮', l: 'Police / gendarmerie' }, defib: { e: '🫀', l: 'Défibrillateur' }, parking: { e: '🅿️', l: 'Parking' },
               velo: { e: '🚲', l: 'Vélos en libre-service' }, gare: { e: '🚆', l: 'Gare' } };
 var kitData = null, kitEnCours = false, kitF = { type: 'tout', ouvert: false, gratuit: false, acces: false };
@@ -1491,7 +1491,7 @@ function rendreKitFiltres(){
   ['tout'].concat(Object.keys(KIT)).forEach(k => {
     const n = T.filter(x => (k === 'tout' || x.k.t === k) && kitOk(x, true)).length;
     if(k !== 'tout' && !n && kitF.type !== k) return;
-    const b = el('button', '', (k === 'tout' ? '✨ Tout' : KIT[k].e + ' ' + KIT[k].l.replace(/ \(.*\)$/, '').replace('Toilettes publiques', 'Toilettes')) + (kitData ? ' · ' + n : ''));
+    const b = el('button', '', (k === 'tout' ? '✨ Tout' : KIT[k].e + ' ' + KIT[k].l.replace(/ \(.*\)$/, '').replace('Toilettes publiques', 'Toilettes').replace(/^Pharmacie$/, 'Pharmacies')) + (kitData ? ' · ' + n : ''));
     b.setAttribute('aria-pressed', kitF.type === k ? 'true' : 'false'); b.onclick = () => { kitF.type = k; rendreAutour(); }; types.append(b);
   });
   const opts = el('div', 'kit-opts');
