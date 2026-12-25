@@ -315,6 +315,9 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 .nav-bas{position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(6,1fr);background:var(--surface);border-top:3px solid var(--rouge);box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
 .nav-bas button{border:0;background:transparent;color:var(--fg);display:grid;justify-items:center;gap:1px;padding:5px 2px;border-radius:12px;font:700 11.5px var(--f-txt)}
 .nav-bas button i{font-style:normal;font-size:22px;line-height:1.1}
+.nav-bas button i.aa{font:400 21px var(--f-titre);color:var(--rouge)}
+.nav-bas button[aria-pressed="true"] i.aa{color:var(--or)}
+.nav-bas .lunettes{font-size:17px;line-height:1}
 .nav-bas button[aria-current="true"],.nav-bas button[aria-pressed="true"]{background:var(--rouge);color:#fff}
 .nav-bas button:focus-visible{outline:3px solid var(--or);outline-offset:-3px}
 .moment{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:rgba(0,0,0,.22);border:2px dashed rgba(255,255,255,.55);border-radius:16px;padding:10px 14px;margin:4px 0 14px;font:700 16px var(--f-txt);color:#fff}
@@ -533,7 +536,7 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
   <button data-n="fav"><i>❤️</i><span>Favoris</span></button>
   <button data-n="kit"><i>🧭</i><span>Kit soirée</span></button>
   <button data-n="rentrer"><i>🚕</i><span>Rentrer</span></button>
-  <button data-n="aa" id="nav-aa" aria-pressed="false" aria-label="Gros texte, pour mieux lire sans lunettes"><i>👓</i><span>Gros texte</span></button>
+  <button data-n="aa" id="nav-aa" aria-pressed="false" aria-label="Gros texte, pour mieux lire sans lunettes"><i class="aa">A+</i><span class="lunettes">👓</span></button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <footer class="pied-site">
