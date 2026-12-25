@@ -143,6 +143,9 @@ select{border:1px solid var(--ligne);background:var(--surface);color:var(--fg);b
 .kit-ou{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:8px;background:linear-gradient(135deg,#8f0a12,#d7141a 60%,#ff3b30);color:#fff;border-radius:18px;padding:14px;box-shadow:4px 4px 0 var(--or)}
 .kit-ou b{font:700 17px var(--f-txt)}
 .kit-ou-l{display:flex;gap:8px;min-width:0}
+.kit-ou-km{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.kit-ou-km button{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:999px;padding:6px 13px;font:700 14px var(--f-num)}
+.kit-ou-km button[aria-pressed="true"]{background:#fff;color:var(--rouge);border-color:#fff}
 .kit-ou-l .btn{flex:none}
 .kit-ou input{flex:1;min-width:0;border:3px solid var(--or);background:#fff;color:#2a1414;border-radius:999px;padding:12px 16px;font:500 17px var(--f-txt)}
 .kit-ou input:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -1095,8 +1098,8 @@ function rendreAutour(){
     // aucune happy hour dans le rayon : les plus proches, même plus loin (celles du jour choisi)
     const now = new Date();
     vue = filtrerQuand(bars.filter(b => b.lat != null).map(b => ({ cat: 'hh', d: km(pos.lat, pos.lon, b.lat, b.lon), la: b.lat, lo: b.lon, nom: b.nom, b, e: etat(b, now) })))
-      .sort((a, b) => (a.e.k === 'non') - (b.e.k === 'non') || a.d - b.d).slice(0, 20);
-    hhLoin = vue.length > 0;
+      .filter(x => x.d <= 30).sort((a, b) => (a.e.k === 'non') - (b.e.k === 'non') || a.d - b.d).slice(0, 20);
+    hhLoin = vue.length ? 'liste' : 'rien';
   }
   if(vueJour) vue = vue.filter(x => x.ev && x.ev.date).sort((a, b) => a.ev.date.localeCompare(b.ev.date) || a.d - b.d);
   rendreOnglets(L);
@@ -1127,7 +1130,8 @@ function rendreAutour(){
     else $('a-resume').textContent = vue.length + ' événement' + (vue.length > 1 ? 's' : '') + ' à moins de ' + rayon + ' km, jour par jour.';
     $('a-liste').replaceChildren(...out);
   } else $('a-liste').replaceChildren(...vue.slice(0, 120).map(carteAutour));
-  if(hhLoin) $('a-resume').textContent = 'Pas de happy hour connue à moins de ' + rayon + ' km. Voici les plus proches' + (quand.k === 'tout' ? '' : ' (' + quandTxt() + ')') + ', celles du jour en premier :';
+  if(hhLoin === 'liste') $('a-resume').textContent = 'Pas de happy hour connue à moins de ' + rayon + ' km. Voici les plus proches (30 km au plus), celles du jour en premier :';
+  if(hhLoin === 'rien') $('a-resume').textContent = 'Aucune happy hour connue à moins de 30 km' + (lieuNom && lieuNom !== 'Ta position' ? ' de ' + lieuNom : '') + '. Les happy hours viennent d’OpenStreetMap : peu de bars de ce coin les y ont renseignées.';
   if(onglet === 'kit' && pos) $('a-resume').textContent = kitData ? (vue.length ? vue.length + ' adresse' + (vue.length > 1 ? 's' : '') + ' pratique' + (vue.length > 1 ? 's' : '') + ' à moins de ' + kitRayon() + ' km, de la plus proche à la plus loin.' : 'Rien ne correspond à moins de ' + kitRayon() + ' km : enlève un filtre ou élargis la distance.') + (kitData.err ? ' ' + kitData.err : '') : 'Recherche des toilettes, distributeurs, taxis, pharmacies, urgences, défibrillateurs, parkings, gares…';
   dessinerCarte(vue);
 }
@@ -1543,7 +1547,7 @@ function kitOk(x, sansType){
 }
 function kitItems(){ return kitTous().filter(x => kitOk(x)).sort((a, b) => a.d - b.d); }
 function rendreKitFiltres(){
-  const z = $('kit-filtres'); z.hidden = onglet !== 'kit' && !!pos; $('vue-jour').hidden = !pos || onglet === 'kit'; if(z.hidden) return;
+  const z = $('kit-filtres'); z.hidden = false; $('vue-jour').hidden = !pos || onglet === 'kit';
   const ou = el('form', 'kit-ou'); ou.noValidate = true;
   const nomO = (CATS.find(c => c.k === onglet) || {}).l || '';
   const tit = el('b', '', pos ? '📍 Autour de : ' + (lieuNom || 'ta position') : (onglet === 'kit' ? '🧭 Kit de soirée' : onglet === 'tout' ? '📍 Sorties' : (CATS.find(c => c.k === onglet) || {}).e + ' ' + nomO) + ' : où es-tu ?');
@@ -1551,9 +1555,15 @@ function rendreKitFiltres(){
   const go = el('button', 'btn plein', '🔎 Chercher'); go.type = 'submit';
   const geo = el('button', 'kit-geo', pos ? '📍 Ma position actuelle' : '📍 Me localiser'); geo.type = 'button'; geo.onclick = () => $('geo').click();
   const lig = el('div', 'kit-ou-l'); lig.append(inp, go);
-  ou.append(tit, geo, el('span', 'kit-ou-ou', '… ou tape ta ville :'), lig);
+  ou.append(tit, geo, el('span', 'kit-ou-ou', pos ? 'Changer de ville :' : '… ou tape ta ville :'), lig);
+  if(onglet !== 'kit'){   // distance de recherche, comme la ville
+    const dz = el('div', 'kit-ou-km'); dz.append(el('span', 'kit-ou-ou', 'Jusqu’à :'));
+    [1, 3, 10, 30].forEach(v => { const b = el('button', '', v + ' km'); b.type = 'button'; b.setAttribute('aria-pressed', rayon === v ? 'true' : 'false');
+      b.onclick = () => { const r = document.querySelector('.rayons:not(.quand) button[data-km="' + v + '"]'); if(r) r.click(); }; dz.append(b); });
+    ou.append(dz);
+  }
   ou.onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if(!v){ inp.focus(); return; } $('lieu').value = v; $('f-lieu').requestSubmit(); };
-  if(!pos){ z.replaceChildren(ou); return; }
+  if(!pos || onglet !== 'kit'){ z.replaceChildren(ou); return; }
   const T = kitTous(), types = el('div', 'kit-types');
   ['tout'].concat(Object.keys(KIT)).forEach(k => {
     const n = T.filter(x => (k === 'tout' || x.k.t === k) && kitOk(x, true)).length;
