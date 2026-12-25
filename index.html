@@ -360,7 +360,7 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 .bar{position:relative;overflow:hidden}
 .bar[data-c]{border-top-color:var(--c,var(--rouge))}
 .bar .deco{position:absolute;right:-6px;top:-8px;font-size:66px;line-height:1;opacity:.12;transform:rotate(14deg);pointer-events:none;user-select:none}
-.bar[data-c="hh"],.bar[data-c="bar"]{--c:#d98a06}.bar[data-c="boite"]{--c:#7b2ff7}.bar[data-c="concert"]{--c:#0b7ad1}.bar[data-c="festival"]{--c:#1e8a4c}
+.bar[data-c="hh"],.bar[data-c="bar"]{--c:#d98a06}.bar[data-c="boite"]{--c:#7b2ff7}.bar[data-c="karaoke"]{--c:#d81b60}.bar[data-c="karting"]{--c:#ef6c00}.bar[data-c="concert"]{--c:#0b7ad1}.bar[data-c="festival"]{--c:#1e8a4c}
 .bar[data-c="banda"]{--c:#d7141a}.bar[data-c="fete"]{--c:#e4572e}.bar[data-c="spectacle"]{--c:#a3195b}.bar[data-c="expo"]{--c:#2a7f8f}.bar[data-c="marche"]{--c:#6b8e23}.bar[data-c="sortie"]{--c:#5b6c8f}.bar[data-c="kit"]{--c:#455a64}
 .bar[data-c] .cat{color:var(--c)}
 .pin.c-fete{border-color:#e4572e}.pin.c-spectacle{border-color:#a3195b}.pin.c-expo{border-color:#2a7f8f}.pin.c-marche{border-color:#6b8e23}.pin.c-sortie{border-color:#5b6c8f}.pin.c-kit{border-color:#455a64}
@@ -444,7 +444,7 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
   <div class="kit-filtres" id="kit-filtres" hidden></div>
   <div class="vue-bar"><p class="resume" id="a-resume"></p><button class="vue-jour" id="vue-jour" aria-pressed="false" hidden>🗓️ Par jour</button></div>
   <div id="a-liste" class="grille"></div>
-  <p class="credits">Bars, boîtes et happy hours : © contributeurs OpenStreetMap (ODbL). Fêtes, concerts, spectacles, expos et marchés : DATAtourisme, offices de tourisme (Licence Ouverte 2.0), et agendas officiels de Nantes Métropole, de la Ville de Paris (ODbL), d’Orléans Métropole, de Bordeaux Métropole et de l’Office de Tourisme Nice Côte d’Azur, mis à jour chaque nuit. Festivals : ministère de la Culture (data.gouv.fr, Licence Ouverte). Adresses : Base Adresse Nationale / IGN (Licence Ouverte). <span id="cred-tm" hidden>Concerts avec billets : Ticketmaster. </span>Vérifie toujours auprès de l'organisateur avant de te déplacer.</p>
+  <p class="credits">Bars, boîtes, karaokés, kartings et happy hours : © contributeurs OpenStreetMap (ODbL). Fêtes, concerts, spectacles, expos et marchés : DATAtourisme, offices de tourisme (Licence Ouverte 2.0), et agendas officiels de Nantes Métropole, de la Ville de Paris (ODbL), d’Orléans Métropole, de Bordeaux Métropole et de l’Office de Tourisme Nice Côte d’Azur, mis à jour chaque nuit. Festivals : ministère de la Culture (data.gouv.fr, Licence Ouverte). Adresses : Base Adresse Nationale / IGN (Licence Ouverte). <span id="cred-tm" hidden>Concerts avec billets : Ticketmaster. </span>Vérifie toujours auprès de l'organisateur avant de te déplacer.</p>
 </section>
 
 <section class="wrap bloc" aria-labelledby="t-villes">
@@ -912,11 +912,11 @@ charger(); setInterval(charger, 120000);
 // ---------- Autour de moi ----------
 const CATS = [
   { k: 'tout', e: '✨', l: 'Tout' }, { k: 'fav', e: '❤️', l: 'Favoris' }, { k: 'hh', e: '🍻', l: 'Happy hours' }, { k: 'bar', e: '🍸', l: 'Bars' },
-  { k: 'boite', e: '🪩', l: 'Boîtes & soirées' }, { k: 'concert', e: '🎸', l: 'Concerts' }, { k: 'festival', e: '🎪', l: 'Festivals' }, { k: 'banda', e: '🎺', l: 'Bandas & férias' },
+  { k: 'boite', e: '🪩', l: 'Boîtes & soirées' }, { k: 'karaoke', e: '🎤', l: 'Karaokés' }, { k: 'karting', e: '🏎️', l: 'Karting' }, { k: 'concert', e: '🎸', l: 'Concerts' }, { k: 'festival', e: '🎪', l: 'Festivals' }, { k: 'banda', e: '🎺', l: 'Bandas & férias' },
   { k: 'fete', e: '🎉', l: 'Fêtes & animations' }, { k: 'spectacle', e: '🎭', l: 'Spectacles' }, { k: 'expo', e: '🖼️', l: 'Expos' }, { k: 'marche', e: '🧺', l: 'Marchés' },
   { k: 'sortie', e: '🗺️', l: 'Autres sorties' }, { k: 'kit', e: '🧭', l: 'Kit de soirée' }
 ];
-const EMO = { hh: '🍻', bar: '🍸', boite: '🪩', concert: '🎸', festival: '🎪', banda: '🎺', soiree: '🪩', salle: '🎤', fete: '🎉', spectacle: '🎭', expo: '🖼️', marche: '🧺', sortie: '🗺️', kit: '🧭' };
+const EMO = { hh: '🍻', bar: '🍸', boite: '🪩', karaoke: '🎤', karting: '🏎️', concert: '🎸', festival: '🎪', banda: '🎺', soiree: '🪩', salle: '🎤', fete: '🎉', spectacle: '🎭', expo: '🖼️', marche: '🧺', sortie: '🗺️', kit: '🧭' };
 // ----- événements des offices de tourisme (DATAtourisme, Licence Ouverte 2.0), préparés chaque nuit par le site -----
 const evCases = {};
 function casesAutour(r = rayon){
@@ -1000,6 +1000,9 @@ function quandEv(e){
 function lienSur(u){ return /^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : ''; }
 function aller(la, lo){ return 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo; }
 
+// 25/12/2026 : karaokés et kartings — un événement dont le titre en parle apparaît aussi dans l'onglet
+const catEv2 = e => /karaok/i.test(e.titre || '') ? 'karaoke' : /\bkarting\b|\bkart\b/i.test(e.titre || '') ? 'karting' : null;
+const dansCat = (x, k) => x.cat === k || x.cat2 === k;
 // Tous les éléments autour, déjà triés par distance
 function elementsAutour(){
   if(!pos) return [];
@@ -1008,12 +1011,12 @@ function elementsAutour(){
   (autourData?.lieux || []).forEach(x => { const d = dansRayon(x.la, x.lo); if(d === null) return;
     // un bar de la liste happy hours déjà présent dans OpenStreetMap n'apparaît qu'une fois
     if(L.some(h => h.b && norm(h.nom) === norm(x.n) && km(h.la, h.lo, x.la, x.lo) < 0.2)) return;
-    L.push({ cat: x.t === 'salle' ? 'concert' : x.t === 'bar' && x.hh ? 'hh' : x.t, salle: x.t === 'salle', d, la: x.la, lo: x.lo, nom: x.n, x }); });
+    L.push({ cat: x.t === 'salle' ? 'concert' : x.t === 'bar' && x.hh ? 'hh' : x.t, cat2: x.ka ? 'karaoke' : null, salle: x.t === 'salle', d, la: x.la, lo: x.lo, nom: x.n, x }); });
   const evs = events.concat(autourData?.concerts || []);
   evs.forEach(e => { const d = dansRayon(e.lat, e.lon); if(d === null) return;
-    L.push({ cat: e.type === 'soiree' ? 'boite' : e.type, d, la: e.lat, lo: e.lon, nom: e.titre, ev: e }); });
+    L.push({ cat: e.type === 'soiree' ? 'boite' : e.type, cat2: catEv2(e), d, la: e.lat, lo: e.lon, nom: e.titre, ev: e }); });
   casesAutour().forEach(k => (evCases[k] || []).forEach(x => { const d = dansRayon(x.la, x.lo); if(d === null) return;
-    const e = evDT(x); if(e) L.push({ cat: e.type, d, la: e.lat, lo: e.lon, nom: e.titre, ev: e }); }));
+    const e = evDT(x); if(e) L.push({ cat: e.type, cat2: catEv2(e), d, la: e.lat, lo: e.lon, nom: e.titre, ev: e }); }));
   (autourData?.festivals || []).forEach(f => { const d = km(pos.lat, pos.lon, f.la, f.lo); if(d > Math.max(rayon, 10)) return;
     L.push({ cat: f.b ? 'banda' : 'festival', d, la: f.la, lo: f.lo, nom: f.n, f }); });
   return filtrerQuand(L).sort((a, b) => a.d - b.d);
@@ -1023,7 +1026,7 @@ function carteAutour(it){
   const c = el('article', 'bar');
   const tete = el('div', 'bar-top');
   c.dataset.c = it.cat; c.append(Object.assign(el('span', 'deco', it.k ? KIT[it.k.t].e : EMO[it.salle ? 'salle' : it.cat] || '✨'), { ariaHidden: 'true' }));
-  const lab = { kit: it.k ? KIT[it.k.t].l : 'Pratique', hh: it.x ? 'Bar · happy hour' : 'Happy hour', bar: 'Bar', boite: 'Boîte de nuit', concert: it.salle ? 'Salle de concert' : 'Concert', festival: 'Festival', banda: it.f ? 'Festival de bandas' : 'Banda · féria · fanfare',
+  const lab = { kit: it.k ? KIT[it.k.t].l : 'Pratique', hh: it.x ? 'Bar · happy hour' : 'Happy hour', bar: it.x?.ka ? 'Bar · karaoké' : 'Bar', boite: it.x?.ka ? 'Boîte de nuit · karaoké' : 'Boîte de nuit', karaoke: 'Karaoké', karting: 'Karting', concert: it.salle ? 'Salle de concert' : 'Concert', festival: 'Festival', banda: it.f ? 'Festival de bandas' : 'Banda · féria · fanfare',
     fete: 'Fête · animation', spectacle: 'Spectacle', expo: 'Exposition', marche: 'Marché', sortie: 'Sortie' }[it.cat];
   const ct = el('div', 'cat'); ct.append(el('i', '', it.k ? KIT[it.k.t].e : it.cat === 'boite' && it.ev ? EMO.soiree : EMO[it.salle ? 'salle' : it.cat]), it.ev?.type === 'soiree' ? 'Soirée' : lab);
   tete.append(ct, it.d == null ? '' : badge(it.d)); c.append(tete, el('h2', '', it.nom || 'Sans nom'));
@@ -1086,7 +1089,7 @@ function carteAutour(it){
 }
 
 function rendreOnglets(L){
-  const n = k => k === 'tout' ? L.length : k === 'fav' ? L.filter(estFav).length : k === 'kit' ? (kitData ? kitItems().length : '…') : L.filter(x => x.cat === k).length;
+  const n = k => k === 'tout' ? L.length : k === 'fav' ? L.filter(estFav).length : k === 'kit' ? (kitData ? kitItems().length : '…') : L.filter(x => dansCat(x, k)).length;
   $('onglets').replaceChildren(...CATS.map(c => {
     const b = el('button', 'onglet'); b.dataset.o = c.k; b.setAttribute('aria-pressed', onglet === c.k ? 'true' : 'false');
     b.append(el('span', 'o-e', c.e), el('span', 'o-l', c.l)); if(pos || c.k === 'fav') b.append(el('em', '', String(pos ? n(c.k) : favoris().length)));
@@ -1096,7 +1099,7 @@ function rendreOnglets(L){
 }
 
 function rendreAutour(){
-  const L = elementsAutour(); let vue = onglet === 'tout' ? L : onglet === 'fav' ? L.filter(estFav) : onglet === 'kit' ? kitItems() : L.filter(x => x.cat === onglet);
+  const L = elementsAutour(); let vue = onglet === 'tout' ? L : onglet === 'fav' ? L.filter(estFav) : onglet === 'kit' ? kitItems() : L.filter(x => dansCat(x, onglet));
   if(onglet === 'kit' && pos && (!kitData || kitData.r !== kitR)) chargerKit();
   rendreKitFiltres();
   let hhLoin = false;
@@ -1491,14 +1494,14 @@ async function overpass(q){
 async function lieuxSecours(p, data){
   const R = Math.round(data.rayonLieux * 1000);
   data.erreurs = data.erreurs.filter(e => !/OpenStreetMap/.test(e)).concat('Recherche des bars et boîtes en cours…'); rendreAutour();
-  const j = await overpass('[out:json][timeout:25];nwr["amenity"~"^(bar|pub|nightclub|music_venue)$"]["name"](around:' + R + ',' + p.lat + ',' + p.lon + ');out center tags 1500;');
+  const j = await overpass('[out:json][timeout:25];(nwr["amenity"~"^(bar|pub|nightclub|music_venue|karaoke_box)$"]["name"](around:' + R + ',' + p.lat + ',' + p.lon + ');nwr["sport"="karting"]["name"](around:' + R + ',' + p.lat + ',' + p.lon + '););out center tags 1500;');
   if(p !== pos || data !== autourData) return;
   data.erreurs = data.erreurs.filter(e => !/en cours/.test(e));
   if(!j){ data.erreurs.push('Bars et boîtes momentanément indisponibles (OpenStreetMap surchargé). Réessaie dans quelques minutes.'); rendreAutour(); return; }
   const t80 = s => String(s || '').slice(0, 160);
   let L = (j.elements || []).map(e => { const t = e.tags || {}, la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon; if(la == null) return null;
     const a = t.amenity, rue = [t['addr:housenumber'], t['addr:street']].filter(Boolean).join(' ');
-    return { n: t80(t.name).slice(0, 80), t: a === 'nightclub' ? 'boite' : a === 'music_venue' ? 'salle' : 'bar', la: Math.round(la * 1e5) / 1e5, lo: Math.round(lo * 1e5) / 1e5,
+    return { n: t80(t.name).slice(0, 80), t: t.sport === 'karting' ? 'karting' : a === 'karaoke_box' ? 'karaoke' : a === 'nightclub' ? 'boite' : a === 'music_venue' ? 'salle' : 'bar', ka: t.karaoke === 'yes' ? 1 : 0, la: Math.round(la * 1e5) / 1e5, lo: Math.round(lo * 1e5) / 1e5,
       h: t80(t.opening_hours), hh: t80(t.happy_hours).slice(0, 120), a: (rue + (t['addr:city'] ? ', ' + t['addr:city'] : '')).slice(0, 120), w: lienSur(t.website || t['contact:website'] || ''), d: km(p.lat, p.lon, la, lo) }; }).filter(Boolean);
   L.sort((a, b) => a.d - b.d); let nb = 0; L = L.filter(x => x.t !== 'bar' || ++nb <= 400);
   data.lieux = L; rendreAutour();

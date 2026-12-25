@@ -79,11 +79,12 @@ def adresses(points):
 
 def bars(dest, auj):
     meta, cases = precedent('osm')
-    if meta and cases and (auj - datetime.date.fromisoformat(meta['maj'])).days < 7:
+    if meta and cases and meta.get('v') == 2 and (auj - datetime.date.fromisoformat(meta['maj'])).days < 7:
         print('bars OpenStreetMap : on garde la version du', meta['maj'])
         return ecrire(dest, 'osm', cases, {k: v for k, v in meta.items() if k not in ('cases', 'n')})
     q = ('[out:json][timeout:600][maxsize:1073741824];area["ISO3166-1"="FR"][admin_level=2]->.fr;'
-         'nwr["amenity"~"^(bar|pub|nightclub|music_venue)$"]["name"](area.fr);out center tags;')
+         '(nwr["amenity"~"^(bar|pub|nightclub|music_venue|karaoke_box)$"]["name"](area.fr);'
+         'nwr["karaoke"="yes"]["name"](area.fr);nwr["sport"="karting"](area.fr););out center tags;')
     j = None
     for u in OVERPASS:
         try:
@@ -105,12 +106,19 @@ def bars(dest, auj):
         t = e.get('tags', {})
         la = e.get('lat', (e.get('center') or {}).get('lat'))
         lo = e.get('lon', (e.get('center') or {}).get('lon'))
-        if la is None or lo is None or not t.get('name'):
-            continue
         a = t.get('amenity')
+        # 25/12/2026 : karaokés (amenity=karaoke_box, karaoke=yes) et kartings (sport=karting)
+        kart = t.get('sport') == 'karting' and a not in ('bar', 'pub', 'nightclub', 'music_venue', 'karaoke_box')
+        if kart and (t.get('highway') in ('footway', 'path', 'construction') or 'construction' in (t.get('landuse'), t.get('leisure'))):
+            continue
+        if la is None or lo is None or not (t.get('name') or kart):
+            continue
         rue = ' '.join(x for x in (t.get('addr:housenumber'), t.get('addr:street')) if x)
-        x = {'n': txt(t['name'], 80), 't': 'boite' if a == 'nightclub' else 'salle' if a == 'music_venue' else 'bar',
-             'la': round(la, 5), 'lo': round(lo, 5)}
+        ty = ('karting' if kart else 'boite' if a == 'nightclub' else 'salle' if a == 'music_venue' else 'bar' if a in ('bar', 'pub')
+              else 'karaoke')
+        x = {'n': txt(t.get('name') or 'Piste de karting', 80), 't': ty, 'la': round(la, 5), 'lo': round(lo, 5)}
+        if kart: x['_r'] = (0 if t.get('leisure') == 'sports_centre' else 1 if t.get('name') else 2)
+        if t.get('karaoke') == 'yes' and ty in ('bar', 'boite'): x['ka'] = 1
         if t.get('opening_hours'): x['h'] = txt(t['opening_hours'], 160)
         if t.get('happy_hours'): x['hh'] = txt(t['happy_hours'], 120)
         ad = txt(rue + (', ' + t['addr:city'] if t.get('addr:city') else ''), 120)
@@ -118,10 +126,21 @@ def bars(dest, auj):
         w = lien(t.get('website') or t.get('contact:website'))
         if w: x['w'] = w[:300]
         out.setdefault(case(la, lo), []).append(x)
+    # kartings : un seul point par circuit (le centre nommé d'abord, les pistes sans nom ensuite)
+    nk = 0
+    for k, L in out.items():
+        garde = []
+        for x in sorted([x for x in L if x['t'] == 'karting'], key=lambda x: x['_r']):
+            if not any(abs(x['la'] - g['la']) < 0.004 and abs(x['lo'] - g['lo']) < 0.006 for g in garde):
+                garde.append(x)
+        for x in garde: x.pop('_r')
+        nk += len(garde)
+        out[k] = [x for x in L if x['t'] != 'karting'] + garde
+    print('karaokés :', sum(1 for L in out.values() for x in L if x['t'] == 'karaoke' or x.get('ka')), '· kartings :', nk)
     sans = [x for L in out.values() for x in L if 'a' not in x]
     for x, ad in zip(sans, adresses([(x['la'], x['lo']) for x in sans])):
         if ad: x['a'] = txt(ad, 120)
-    return ecrire(dest, 'osm', out, {'maj': auj.isoformat(), 'source': '© contributeurs OpenStreetMap, ODbL 1.0'})
+    return ecrire(dest, 'osm', out, {'maj': auj.isoformat(), 'v': 2, 'source': '© contributeurs OpenStreetMap, ODbL 1.0'})
 
 
 def festivals(dest, auj):
