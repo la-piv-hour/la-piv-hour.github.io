@@ -4,7 +4,7 @@
 - Défibrillateurs : Géo'DAE, base nationale (Licence Ouverte) — remplace les défibrillateurs OpenStreetMap.
 - Toilettes : sanisettes de la Ville de Paris (ODbL).
 - Événements : agendas officiels de Nantes Métropole (Licence Ouverte), Ville de Paris « Que faire à Paris » (ODbL),
-  Orléans Métropole (Licence Ouverte).
+  Orléans Métropole (Licence Ouverte), Office du Tourisme Métropolitain Nice Côte d'Azur (Licence Ouverte).
 Aucune donnée personnelle n'est reprise (ni nom de particulier, ni téléphone, ni e-mail, ni image).
 """
 import csv, datetime, io, json, math, re, urllib.request, urllib.parse
@@ -125,7 +125,7 @@ def type_ev(texte):
     t = texte.lower()
     for ty, mots in (('banda', r'\b(banda|pe[ñn]a|fanfare|f[ée]ria)\b'), ('concert', r'concert|musique|chorale|r[ée]cital|op[ée]ra|jazz|rock|dj'),
                      ('festival', r'festival'), ('marche', r'march[ée]|brocante|vide[- ]grenier|braderie|foire'),
-                     ('expo', r'expo'), ('spectacle', r'spectacle|th[ée][âa]tre|danse|cirque|cin[ée]ma|projection|humour|conte'),
+                     ('expo', r'expo'), ('spectacle', r'spectacle|th[ée][âa]tre|danse|cirque|cin[ée]ma|projection|humour|conte|illusion|magi|one[- ]man|stand[- ]up|ballet|com[ée]die|show'),
                      ('fete', r'f[eê]te|bal\b|carnaval|soir[ée]e|animation|guinguette|karaok')):
         if re.search(mots, t):
             return ty
@@ -189,6 +189,25 @@ def evenements_villes(auj, fin):
         print('Paris :', n)
     except Exception as e:
         print('Paris indisponible', e)
+    try:   # Office du Tourisme Métropolitain Nice Côte d'Azur (format Apidae)
+        url = ressource('https://www.data.gouv.fr/api/1/datasets/liste-des-evenements-publics-recenses-par-loffice-du-tourisme-metropolitain-nice-cote-dazur/',
+                        lambda r: (r.get('format') or '').lower() == 'json')
+        n = 0
+        for o in json.loads(lire(url, 300)).get('objetsTouristiques', []):
+            loc = o.get('localisation') or {}
+            c = ((loc.get('geolocalisation') or {}).get('geoJson') or {}).get('coordinates') or [None, None]
+            ad = loc.get('adresse') or {}
+            per = [(p.get('dateDebut'), p.get('dateFin')) for p in (o.get('ouverture') or {}).get('periodesOuvertures') or []]
+            web = next((m.get('coordonnees', {}).get('fr') for m in (o.get('informations') or {}).get('moyensCommunication') or []
+                        if 'site web' in ((m.get('type') or {}).get('libelleFr') or '').lower()), '')
+            pr = o.get('presentation') or {}
+            x = ev((o.get('nom') or {}).get('libelleFr'), ((pr.get('descriptifCourt') or {}).get('libelleFr')), [], per, c[1], c[0],
+                   (ad.get('commune') or {}).get('nom'), ', '.join(v for v in (ad.get('nomDuLieu'), ad.get('adresse1')) if v), web,
+                   'Office de Tourisme Nice Côte d’Azur', 'nc' + str(o.get('id')), auj, fin)
+            if x: out.append(x); n += 1
+        print('Nice Côte d\'Azur :', n)
+    except Exception as e:
+        print('Nice Côte d\'Azur indisponible', e)
     try:   # Orléans Métropole (OpenAgenda de la métropole)
         n = 0
         for r in ods('https://data.orleans-metropole.fr', 'agenda-orleans-metropole', 'lastdate_end>="%s"' % a):
