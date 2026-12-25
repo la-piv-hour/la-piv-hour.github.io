@@ -140,6 +140,7 @@ select{border:1px solid var(--ligne);background:var(--surface);color:var(--fg);b
 .tb-x{border:0;background:#fff;color:var(--rouge);font:700 16px var(--f-txt);border-radius:999px;padding:9px 18px}
 .tb-x:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .tous-bars .filtres{top:0}
+.astuce{background:var(--biere-fond);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;margin:4px 0 8px}
 .voile.age{background:rgba(120,8,12,.92);z-index:40}
 .voile.age .panneau{max-width:420px}
 .panneau .actions a.btn{text-decoration:none;display:inline-flex;align-items:center}
@@ -545,6 +546,7 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
         <option value="autre">Autre chose</option></select></label>
       <label class="large">Précisions (facultatif)<textarea id="s-msg" maxlength="500" placeholder="Ex. : la happy hour est de 18h à 20h, plus 17h-19h"></textarea></label>
     </div>
+    <p class="astuce">💡 <b>Erreur sur un bar</b> (horaires, fermeture…) : le plus rapide est de la corriger toi-même avec « ✏️ Corriger » sur sa fiche (OpenStreetMap), c'est mis à jour ici automatiquement. <b>Erreur sur un événement</b> : elle vient de l'office de tourisme ou de l'organisateur, préviens-les directement. Utilise ce formulaire surtout pour un <b>contenu choquant ou illégal</b>, ou une demande sur tes données.</p>
     <p class="doux petit">Ne mets ni ton nom ni ton numéro : le signalement est anonyme.</p>
     <p class="erreur" id="s-err" aria-live="polite"></p>
     <div class="actions"><span></span><div><button type="button" class="btn" id="s-annule">Annuler</button><button type="submit" class="btn plein" id="s-ok">Envoyer</button></div></div>
@@ -578,7 +580,7 @@ html.gros :is(.hero-txt,.grille,.villes,.onglets,.vue-bar,.radar,.panneau,.pied-
     <h4>Propriété intellectuelle</h4>
     <p>Les données citées restent sous leur licence d'origine (voir « Sources des données »). Le nom, le logo, la mise en page et les illustrations de La Piv' Hour appartiennent à l'éditeur. Les photos de la section « Le créateur » sont publiées avec l'accord des personnes représentées ; toute réutilisation est interdite.</p>
     <h4>Données personnelles</h4>
-    <p>Aucun compte, aucun cookie, aucune publicité, aucune mesure d'audience. Ta position ne sert qu'à la recherche du moment et n'est pas enregistrée (la recherche est gardée 1 heure en mémoire, sans rien qui t'identifie, pour aller plus vite). Tes favoris, tes villes, ton adresse pour « Je rentre » et une copie de la liste des bars sont gardés uniquement sur ton téléphone et ne nous sont jamais envoyés. Pour afficher la page, la carte, la météo et le « kit de soirée », ton navigateur contacte GitHub, les serveurs de cartes OpenStreetMap, le service Overpass (OpenStreetMap) et Open-Meteo, qui voient ton adresse IP comme pour tout site web. Les signalements sont anonymes : n'y écris pas de données personnelles ; ils sont lus par l'éditeur puis supprimés une fois traités. Conformément au RGPD et à la loi Informatique et Libertés, tu peux demander l'accès ou la suppression d'une information te concernant avec le bouton « ⚑ Signaler », et saisir la CNIL (cnil.fr) en cas de difficulté.</p>
+    <p>Aucun compte, aucun cookie, aucune publicité, aucune mesure d'audience. Ta position ne sert qu'à la recherche du moment et n'est pas enregistrée (la recherche est gardée 1 heure en mémoire, sans rien qui t'identifie, pour aller plus vite). Tes favoris, tes villes, ton adresse pour « Je rentre » et une copie de la liste des bars sont gardés uniquement sur ton téléphone et ne nous sont jamais envoyés. Pour afficher la page, la carte, la météo et le « kit de soirée », ton navigateur contacte GitHub, les serveurs de cartes OpenStreetMap, le service Overpass (OpenStreetMap) et Open-Meteo, qui voient ton adresse IP comme pour tout site web. Les signalements sont anonymes : n'y écris pas de données personnelles ; ils sont conservés 6 mois au maximum puis effacés automatiquement. Conformément au RGPD et à la loi Informatique et Libertés, tu peux demander l'accès ou la suppression d'une information te concernant avec le bouton « ⚑ Signaler », et saisir la CNIL (cnil.fr) en cas de difficulté.</p>
     <h4>Alcool</h4>
     <p>Site réservé aux personnes majeures. L'abus d'alcool est dangereux pour la santé, à consommer avec modération. La vente d'alcool aux mineurs est interdite. Pendant les happy hours, les bars doivent aussi proposer des boissons sans alcool à prix réduit. Besoin d'aide : Alcool Info Service, 0 980 980 930 (appel anonyme et non surtaxé).</p>
     <h4>Droit applicable</h4>
